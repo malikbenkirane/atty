@@ -1,63 +1,60 @@
 import Cocoa
 import ApplicationServices
 
-let args = CommandLine.arguments
-guard args.count >= 3 else {
-    print("Usage: ./raise_window <app name> <window index or title>")
-    exit(1)
+@_silgen_name("_AXUIElementGetWindow")
+func _AXUIElementGetWindow(_ axWindow: AXUIElement, _ windowID: UnsafeMutablePointer<CGWindowID>) -> AXError
+
+func die(_ code: Int32, _ message: String) -> Never {
+    FileHandle.standardError.write(Data((message + "\n").utf8))
+    exit(code)
 }
 
-let targetAppName = args[1]
-let targetSpec = args[2]
+let args = CommandLine.arguments
+guard args.count == 3 else {
+    die(1, "usage: raise_window <app_name> <window_id>")
+}
 
-let trusted = AXIsProcessTrusted()
-guard trusted else {
-    print("ERROR: Grant Accessibility permission first.")
-    print("Go to System Settings → Privacy & Security → Accessibility")
-    exit(1)
+let appName = args[1]
+guard let targetID = UInt32(args[2]) else {
+    die(1, "window_id must be a number: \(args[2])")
+}
+
+guard AXIsProcessTrusted() else {
+    die(3, "accessibility permission denied: grant it to this binary in System Settings → Privacy & Security → Accessibility")
 }
 
 guard let app = NSWorkspace.shared.runningApplications.first(where: {
-    $0.localizedName == targetAppName
+    $0.localizedName == appName
 }) else {
-    print("App '\(targetAppName)' not found.")
-    exit(1)
+    die(1, "app not running: \(appName)")
 }
 
-let pid = app.processIdentifier
-let axApp = AXUIElementCreateApplication(pid)
+let axApp = AXUIElementCreateApplication(app.processIdentifier)
 
-var windowsValue: CFTypeRef?
-let result = AXUIElementCopyAttributeValue(axApp, kAXWindowsAttribute as CFString, &windowsValue)
-guard result == .success, let windows = windowsValue as? [AXUIElement] else {
-    print("Failed to get windows (error: \(result.rawValue))")
-    exit(1)
+var value: CFTypeRef?
+let result = AXUIElementCopyAttributeValue(axApp, kAXWindowsAttribute as CFString, &value)
+guard result == .success, let axWindows = value as? [AXUIElement] else {
+    die(1, "cannot list windows of \(appName): AX error \(result.rawValue)")
 }
 
-print("Windows of \(targetAppName) (pid \(pid)):")
-for (i, window) in windows.enumerated() {
-    var titleValue: CFTypeRef?
-    AXUIElementCopyAttributeValue(window, kAXTitleAttribute as CFString, &titleValue)
-    let title = (titleValue as? String) ?? "(untitled)"
-    print("  [\(i)] \(title)")
-}
-
-var targetWindow: AXUIElement?
-if let idx = Int(targetSpec) {
-    targetWindow = idx < windows.count ? windows[idx] : nil
-} else {
-    targetWindow = windows.first { w in
-        var t: CFTypeRef?
-        AXUIElementCopyAttributeValue(w, kAXTitleAttribute as CFString, &t)
-        return (t as? String)?.contains(targetSpec) == true
+var target: AXUIElement?
+for axWindow in axWindows {
+    var windowID = CGWindowID(0)
+    guard _AXUIElementGetWindow(axWindow, &windowID) == .success else {
+        continue
+    }
+    if windowID == targetID {
+        target = axWindow
+        break
     }
 }
 
-guard let window = targetWindow else {
-    print("No window matching '\(targetSpec)'.")
-    exit(1)
+guard let window = target else {
+    die(1, "no window with id \(targetID) in \(appName)")
 }
 
 app.activate()
-let r = AXUIElementPerformAction(window, kAXRaiseAction as CFString)
-print(r == .success ? "Raised." : "Failed to raise (code \(r.rawValue)).")
+let raise = AXUIElementPerformAction(window, kAXRaiseAction as CFString)
+guard raise == .success else {
+    die(1, "cannot raise window \(targetID): AX error \(raise.rawValue)")
+}
