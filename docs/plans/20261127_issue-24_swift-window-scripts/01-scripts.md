@@ -33,7 +33,7 @@ func _AXUIElementGetWindow(_ axWindow: AXUIElement, _ windowID: UnsafeMutablePoi
 
 - Overwrite: `list_windows.swift`
 
-- [ ] **Step 1: Write the complete script**
+- [x] **Step 1: Write the complete script**
 
 Replace the entire contents of `list_windows.swift` with:
 
@@ -100,17 +100,17 @@ do {
 }
 ```
 
-- [ ] **Step 2: Compile to prove it builds**
+- [x] **Step 2: Compile to prove it builds**
 
 Run: `swiftc list_windows.swift -o /tmp/list_windows_test`
 Expected: success, no output. Then `rm /tmp/list_windows_test`.
 
-- [ ] **Step 3: Smoke test against a real app**
+- [x] **Step 3: Smoke test against a real app**
 
 Run: `swiftc list_windows.swift -o list_windows && ./list_windows Ghostty | jq -r '.[] | "\(.id) \(.title)"'` (use `Alacritty` or any running app name instead of `Ghostty` if needed)
 Expected: one `id title` line per window; window titles like `hx /Users/.../24` survive with spaces intact. Run with a bogus app to check the error path: `./list_windows NopeApp; echo "exit=$?"` — expect stderr `app not running: NopeApp`, empty stdout, `exit=1`.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 Message (write via `core-commands` temp-file pattern, `jj describe --stdin < <path>`):
 
@@ -130,7 +130,7 @@ window it listed. JSON keeps titles with spaces parseable.
 - Overwrite: `raise_window.swift`
 - Delete afterwards: nothing (source stays; the compiled binary is a build artifact)
 
-- [ ] **Step 1: Write the complete script**
+- [x] **Step 1: Write the complete script**
 
 Replace the entire contents of `raise_window.swift` with:
 
@@ -197,18 +197,18 @@ guard raise == .success else {
 }
 ```
 
-- [ ] **Step 2: Compile to prove it builds**
+- [x] **Step 2: Compile to prove it builds**
 
 Run: `swiftc raise_window.swift -o /tmp/raise_window_test`
 Expected: success, no output. Then `rm /tmp/raise_window_test`.
 
-- [ ] **Step 3: Smoke test the happy path and the miss**
+- [x] **Step 3: Smoke test the happy path and the miss**
 
 Run: `swiftc raise_window.swift -o raise_window && ID=$(./list_windows Ghostty | jq -r '.[0].id') && ./raise_window Ghostty $ID; echo "exit=$?"`
 Expected: the first listed Ghostty window comes to front, stdout empty, `exit=0`.
 Then: `./raise_window Ghostty 99999999; echo "exit=$?"` — expect stderr `no window with id 99999999 in Ghostty`, `exit=1`.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 Message (temp-file pattern):
 
@@ -227,7 +227,7 @@ raising when windows open or close mid-selection.
 
 - Create: `close_window.swift`
 
-- [ ] **Step 1: Write the complete script**
+- [x] **Step 1: Write the complete script**
 
 ```swift
 import Cocoa
@@ -299,17 +299,17 @@ guard press == .success else {
 
 Notes: `kAXCloseButtonAttribute` ("AXCloseButton") is the window's own close button object — the exact equivalent of the osascript `first button whose subrole is "AXCloseButton"` click.
 
-- [ ] **Step 2: Compile to prove it builds**
+- [x] **Step 2: Compile to prove it builds**
 
 Run: `swiftc close_window.swift -o /tmp/close_window_test`
 Expected: success, no output. Then `rm /tmp/close_window_test`.
 
-- [ ] **Step 3: Smoke test on a disposable window**
+- [x] **Step 3: Smoke test on a disposable window**
 
 Open a throwaway terminal window, title it uniquely (e.g. `cd /tmp && setTitle` isn't available — launch `Terminal` with a new window). Run: `ID=$(./list_windows Terminal | jq -r '.[] | select(.title | test("title-name-you-saw")) | .id')` then `./close_window Terminal $ID; echo "exit=$?"`
 Expected: the target window closes, `exit=0`. Repeat with a bogus id: expect `no window with id ... in Terminal`, `exit=1`. If no Terminal-type app is available, test on any app whose closing is safe and undo-able.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 Message (temp-file pattern):
 

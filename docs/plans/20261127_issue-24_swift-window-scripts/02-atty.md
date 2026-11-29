@@ -32,7 +32,7 @@
 - Create: `windows_test.go`
 - Create: `windows.go`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Create `windows_test.go`:
 
@@ -106,12 +106,12 @@ func TestSortByHistory(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `go test ./...`
 Expected: FAIL — `undefined: parseWindows` (and the other three symbols).
 
-- [ ] **Step 3: Implement `windows.go`**
+- [x] **Step 3: Implement `windows.go`**
 
 ```go
 package main
@@ -171,12 +171,12 @@ func sortWindows(windows []window, rank map[string]int, unranked int) []window {
 }
 ```
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `go test ./...`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 Message via `core-commands` temp-file pattern:
 
@@ -196,7 +196,7 @@ list_windows JSON contract, carrying stable ids for raise and close.
 - Modify: `windows_test.go`
 - Modify: `windows.go`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Append to `windows_test.go`:
 
@@ -214,12 +214,12 @@ func TestScriptPathRejected(t *testing.T) {
 
 (Add `"strings"` to the test file's imports.)
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `go test ./...`
 Expected: FAIL — `undefined: scriptPath`.
 
-- [ ] **Step 3: Implement the plumbing**
+- [x] **Step 3: Implement the plumbing**
 
 Append to `windows.go`:
 
@@ -288,12 +288,12 @@ func listWindows(app string) ([]window, error) {
 
 (Add `"errors"` and `"strconv"` to `windows.go`'s imports.)
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `go test ./...`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```
 feat: exec scripts and map their exit codes
@@ -310,7 +310,7 @@ into a dedicated Accessibility permission message.
 
 - Modify: `main.go:27-35` (remove script consts), add `//go:generate` directives, ~72–107 (list), 109–131 (`-title`), 176–187 (close), 192–199 (model), 216–247 (`visibleRows`), 301–314 (`raiseAndExit`), 361 (`View`)
 
-- [ ] **Step 1: Remove osascript consts and add generate directives**
+- [x] **Step 1: Remove osascript consts and add generate directives**
 
 Replace `main.go:27-35` (the `const` block holding `listScript`, `raiseScript`, `closeScript`) with:
 
@@ -320,7 +320,7 @@ Replace `main.go:27-35` (the `const` block holding `listScript`, `raiseScript`, 
 //go:generate swiftc close_window.swift -o close_window
 ```
 
-- [ ] **Step 2: Replace the list block**
+- [x] **Step 2: Replace the list block**
 
 Replace `main.go` lines 72–107 (the `{ buf := ... }` block) with:
 
@@ -342,7 +342,7 @@ Replace `main.go` lines 72–107 (the `{ buf := ... }` block) with:
 	m.windows = windows
 ```
 
-- [ ] **Step 3: Replace the `-title` flow**
+- [x] **Step 3: Replace the `-title` flow**
 
 Replace `main.go` lines 109–125 (up to the `osascript` raise) with:
 
@@ -367,7 +367,7 @@ Replace `main.go` lines 109–125 (up to the `osascript` raise) with:
 
 Lines 126–132 (history Log, `setTitle`, `return nil`) stay untouched.
 
-- [ ] **Step 4: Replace the history ranking block**
+- [x] **Step 4: Replace the history ranking block**
 
 Replace `main.go` lines 134–161 (`recents` through the two-element swap) with:
 
@@ -389,7 +389,7 @@ Replace `main.go` lines 134–161 (`recents` through the two-element swap) with:
 	}
 ```
 
-- [ ] **Step 5: Replace the close-at-exit flow**
+- [x] **Step 5: Replace the close-at-exit flow**
 
 Replace `main.go` lines 182–187 (the osascript close) with:
 
@@ -403,7 +403,7 @@ Replace `main.go` lines 182–187 (the osascript close) with:
 
 (the surrounding `if !done || *flagNoClose { ... return nil }` stays; when atty's own window disappeared before selection, close is skipped instead of failing — the old osascript would have errored on a missing title match).
 
-- [ ] **Step 6: Update the model and TUI accessors**
+- [x] **Step 6: Update the model and TUI accessors**
 
 `model.windows` becomes `windows []window` in the struct (`main.go` model).
 
@@ -411,7 +411,7 @@ In `visibleRows` (line ~234): `strings.Contains(title, s)` becomes `strings.Cont
 
 In `View` (line ~361): `collapseHome(m.windows[i])` becomes `collapseHome(m.windows[i].title)`.
 
-- [ ] **Step 7: Replace `raiseAndExit`**
+- [x] **Step 7: Replace `raiseAndExit`**
 
 Replace `main.go` 301–314 with:
 
@@ -431,17 +431,17 @@ func (m model) raiseAndExit() (tea.Model, tea.Cmd) {
 }
 ```
 
-- [ ] **Step 8: Build and fix imports**
+- [x] **Step 8: Build and fix imports**
 
 Remove now-unused imports (`bytes`, `strings` may survive — keep only what compiles). Run: `go build ./...`
 Expected: success.
 
-- [ ] **Step 9: Run all tests**
+- [x] **Step 9: Run all tests**
 
 Run: `go test ./... && go vet ./...`
 Expected: PASS / no findings.
 
-- [ ] **Step 10: Commit**
+- [x] **Step 10: Commit**
 
 ```
 feat: atty raises and closes by CGWindowID
@@ -460,7 +460,7 @@ close-at-exit path.
 - Modify: `docs/plans/20261127_issue-24_swift-window-scripts/00-index.md` (tick sub-plans)
 - Modify: `docs/plans/20261127_issue-24_swift-window-scripts/02-atty.md` (tick)
 
-- [ ] **Step 1: Compile scripts via the settled build flow**
+- [x] **Step 1: Compile scripts via the settled build flow**
 
 Run: `go generate ./... && go build ./... && ls list_windows raise_window close_window atty`
 Expected: four binaries, no errors.
@@ -469,21 +469,21 @@ Expected: four binaries, no errors.
 
 Run `./atty -tty <your-tty-app>` from a directory; select a window; confirm it raises. Then run `./atty -tty <app> -title <exact title>` and confirm the targeted window raises and atty exits. Then pair raise with `-close` away to confirm the tty window still closes (`-no-close` inverted behavior).
 
-- [ ] **Step 3: Verify no osascript remains**
+- [x] **Step 3: Verify no osascript remains**
 
 Run: `grep -rn "osascript" --include="*.go" --include="*.swift" . | grep -v docs/`
 Expected: no matches. This satisfies acceptance criterion 1 of docs/issues/24.md.
 
-- [ ] **Step 4: Verify remaining acceptance criteria**
+- [x] **Step 4: Verify remaining acceptance criteria**
 
 Run: `./atty` with three or more windows of the same tty app, filter with `/`, raise a title containing spaces.
 Expected: correct window raised every time — criterion 4 (parse + raise as before).
 
-- [ ] **Step 5: Tick the sub-plan checkboxes (separate commit)**
+- [x] **Step 5: Tick the sub-plan checkboxes (separate commit)**
 
 Mark `- [ ]` → `- [x]` for 01 and 02 in `00-index.md` (01 only if executed in this session's chain of record), and update 01-scripts.md / 02-atty.md checkboxes that were executed. Commit message: `docs(plans): mark 01-scripts, 02-atty done in swift-window-scripts` (temp-file pattern).
 
-- [ ] **Step 6: Final commit**
+- [x] **Step 6: Final commit**
 
 ```
 docs: verify issue 24 acceptance criteria end to end
