@@ -1,42 +1,60 @@
 import Cocoa
 import ApplicationServices
 
-let args = CommandLine.arguments
-guard args.count > 1 else {
-	print("Usage: ./windows_list <app_name>")
-	exit(1)
+@_silgen_name("_AXUIElementGetWindow")
+func _AXUIElementGetWindow(_ axWindow: AXUIElement, _ windowID: UnsafeMutablePointer<CGWindowID>) -> AXError
+
+struct Window: Codable {
+    let id: CGWindowID
+    let title: String
 }
 
-let targetAppName = args[1]
+func die(_ code: Int32, _ message: String) -> Never {
+    FileHandle.standardError.write(Data((message + "\n").utf8))
+    exit(code)
+}
 
-let trusted = AXIsProcessTrusted()
-guard trusted else {
-    print("ERROR: Grant Accessibility permission first.")
-    print("Go to System Settings → Privacy & Security → Accessibility")
-    exit(1)
+let args = CommandLine.arguments
+guard args.count == 2 else {
+    die(1, "usage: list_windows <app_name>")
+}
+
+let appName = args[1]
+
+guard AXIsProcessTrusted() else {
+    die(3, "accessibility permission denied: grant it to this binary in System Settings → Privacy & Security → Accessibility")
 }
 
 guard let app = NSWorkspace.shared.runningApplications.first(where: {
-    $0.localizedName == targetAppName
+    $0.localizedName == appName
 }) else {
-    print("App '\(targetAppName)' not found.")
-    exit(1)
+    die(1, "app not running: \(appName)")
 }
 
-let pid = app.processIdentifier
-let axApp = AXUIElementCreateApplication(pid)
+let axApp = AXUIElementCreateApplication(app.processIdentifier)
 
-var windowsValue: CFTypeRef?
-let result = AXUIElementCopyAttributeValue(axApp, kAXWindowsAttribute as CFString, &windowsValue)
-guard result == .success, let windows = windowsValue as? [AXUIElement] else {
-    print("Failed to get windows (error: \(result.rawValue))")
-    exit(1)
+var value: CFTypeRef?
+let result = AXUIElementCopyAttributeValue(axApp, kAXWindowsAttribute as CFString, &value)
+guard result == .success, let axWindows = value as? [AXUIElement] else {
+    die(1, "cannot list windows of \(appName): AX error \(result.rawValue)")
 }
 
-print("Windows of \(targetAppName) (pid \(pid)):")
-for (i, window) in windows.enumerated() {
+var windows: [Window] = []
+for axWindow in axWindows {
+    var windowID = CGWindowID(0)
+    let idResult = _AXUIElementGetWindow(axWindow, &windowID)
+    guard idResult == .success else {
+        die(1, "cannot resolve window id: AX error \(idResult.rawValue)")
+    }
     var titleValue: CFTypeRef?
-    AXUIElementCopyAttributeValue(window, kAXTitleAttribute as CFString, &titleValue)
-    let title = (titleValue as? String) ?? "(untitled)"
-    print("  [\(i)] \(title)")
+    AXUIElementCopyAttributeValue(axWindow, kAXTitleAttribute as CFString, &titleValue)
+    let title = (titleValue as? String) ?? ""
+    windows.append(Window(id: windowID, title: title))
+}
+
+do {
+    let data = try JSONEncoder().encode(windows)
+    print(String(data: data, encoding: .utf8)!)
+} catch {
+    die(1, "cannot encode window list: \(error)")
 }
