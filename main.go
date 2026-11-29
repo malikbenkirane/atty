@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bytes"
 	"context"
 	"crypto/rand"
 	"encoding/hex"
@@ -9,13 +8,15 @@ import (
 	"flag"
 	"fmt"
 	"os"
-	"os/exec"
-	"slices"
 	"strings"
 	"unicode"
 
 	tea "charm.land/bubbletea/v2"
 )
+
+//go:generate swiftc list_windows.swift -o list_windows
+//go:generate swiftc raise_window.swift -o raise_window
+//go:generate swiftc close_window.swift -o close_window
 
 func main() {
 	if err := run(context.Background()); err != nil {
@@ -23,16 +24,6 @@ func main() {
 		os.Exit(1)
 	}
 }
-
-const (
-	listScript  = `tell application "System Events" to get name of every window of process "%s"`
-	raiseScript = `tell application "System Events" to tell process "%s" to perform action "AXRaise" of (first window whose name is %q)`
-	closeScript = `tell application "System Events"
-	    tell process "%s"
-	        click (first button whose subrole is "AXCloseButton") of (first window whose name is %q)
-	    end tell
-	end tell`
-)
 
 func run(ctx context.Context) (err error) {
 
@@ -69,59 +60,37 @@ func run(ctx context.Context) (err error) {
 
 	setTitle(title)
 
-	{
+	var selfID uint32
+	var haveSelfID bool
 
-		buf := new(bytes.Buffer)
-
-		script := fmt.Sprintf(listScript, tty)
-
-		cmd := exec.Command("osascript", "-e", script)
-		cmd.Stderr = os.Stderr
-		cmd.Stdout = buf
-
-		if err := cmd.Run(); err != nil {
-			return err
-		}
-
-		m.windows = strings.Split(buf.String(), ", ")
-
-		var clear []int
-
-		for i := range m.windows {
-			if m.windows[i] == title {
-				clear = append(clear, i)
-			}
-			m.windows[i] = strings.TrimSpace(m.windows[i])
-			if len(m.windows[i]) == 0 {
-				clear = append(clear, i)
-			}
-		}
-		k := 0
-		for _, i := range clear {
-			if i < len(m.windows) {
-				m.windows = append(m.windows[:i-k], m.windows[i-k+1:]...)
-				k++
-			}
-		}
-
+	windows, err := listWindows(tty)
+	if err != nil {
+		return err
 	}
+	for _, w := range windows {
+		if w.title == title {
+			selfID, haveSelfID = w.id, true
+		}
+	}
+	windows = filterSelf(windows, title)
+
+	m.windows = windows
 
 	if *flagTitle != "" {
 		wanted := *flagTitle
 		var found bool
+		var id uint32
 		for _, w := range m.windows {
-			if found = w == wanted; found {
+			if found = w.title == wanted; found {
+				id = w.id
 				break
 			}
 		}
 		if !found {
 			return fmt.Errorf("no %s window with title %q", tty, wanted)
 		}
-		cmd := exec.Command("osascript", "-e", fmt.Sprintf(raiseScript, tty, wanted))
-		cmd.Stderr = os.Stderr
-		cmd.Stdout = os.Stderr
-		if err := cmd.Run(); err != nil {
-			return fmt.Errorf("osascript: %w", err)
+		if err := runWindowScript("raise_window", tty, id); err != nil {
+			return err
 		}
 		if err := m.history.Log(wanted); err != nil {
 			return fmt.Errorf("history: log: %w", err)
@@ -141,20 +110,7 @@ func run(ctx context.Context) (err error) {
 			rank[ta.title] = r
 		}
 	}
-	slices.SortFunc(m.windows, func(a, b string) int {
-		ra, okA := rank[a]
-		if !okA {
-			ra = len(recents)
-		}
-		rb, okB := rank[b]
-		if !okB {
-			rb = len(recents)
-		}
-		if ra != rb {
-			return ra - rb
-		}
-		return strings.Compare(a, b)
-	})
+	m.windows = sortWindows(m.windows, rank, len(recents))
 
 	if len(m.windows) >= 2 {
 		m.windows[0], m.windows[1] = m.windows[1], m.windows[0]
@@ -179,19 +135,17 @@ func run(ctx context.Context) (err error) {
 		return nil
 	}
 
-	cmd := exec.Command("osascript", "-e", fmt.Sprintf(closeScript, tty, title))
-	cmd.Stderr = os.Stderr
-	cmd.Stdout = os.Stderr
-	if err := cmd.Run(); err != nil {
-		return fmt.Errorf("osascript: run close script: %w", err)
+	if haveSelfID {
+		if err := runWindowScript("close_window", tty, selfID); err != nil {
+			return fmt.Errorf("close_window: %w", err)
+		}
 	}
-
 	return nil
 }
 
 type model struct {
 	tty        string
-	windows    []string
+	windows    []window
 	cursor     int
 	filtering  bool
 	filterText string
@@ -230,8 +184,8 @@ func (m model) visibleRows() []int {
 	}
 
 	for s := range strings.SplitSeq(m.filterText, "/") {
-		for i, title := range m.windows {
-			isVisible[i] = isVisible[i] && strings.Contains(title, s)
+		for i := range m.windows {
+			isVisible[i] = isVisible[i] && strings.Contains(m.windows[i].title, s)
 		}
 	}
 
@@ -299,14 +253,13 @@ func (m model) updateCursor(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 func (m model) raiseAndExit() (tea.Model, tea.Cmd) {
-	title := m.windows[m.cursor]
-	cmd := exec.Command("osascript", "-e", fmt.Sprintf(raiseScript, m.tty, title))
-	if err := m.history.Log(title); err != nil {
+	w := m.windows[m.cursor]
+	if err := m.history.Log(w.title); err != nil {
 		m.err = fmt.Errorf("history: log: %w", err)
 		return m, nil
 	}
-	if err := cmd.Run(); err != nil {
-		m.err = fmt.Errorf("osascript: %w", err)
+	if err := runWindowScript("raise_window", m.tty, w.id); err != nil {
+		m.err = fmt.Errorf("raise_window: %w", err)
 		return m, nil
 	}
 	*m.done = true
@@ -358,7 +311,7 @@ func (m model) View() tea.View {
 			fmt.Fprint(b, "  ")
 		}
 
-		fmt.Fprintln(b, collapseHome(m.windows[i]))
+		fmt.Fprintln(b, collapseHome(m.windows[i].title))
 
 	}
 	if len(v) == 0 {

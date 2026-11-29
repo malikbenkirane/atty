@@ -80,7 +80,7 @@ func TestViewShowsCollapsedTitle(t *testing.T) {
 	if err != nil || home == "" {
 		t.Skip("no home dir available")
 	}
-	m := model{windows: []string{"crush " + home + "/some/path"}}
+	m := model{windows: []window{{title: "crush " + home + "/some/path"}}}
 	out := m.View().Content
 	want := "crush ~/some/path"
 	if !strings.Contains(out, "> "+want) {
