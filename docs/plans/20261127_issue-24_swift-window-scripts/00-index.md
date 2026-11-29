@@ -4,8 +4,8 @@
 
 Sub-plans (execution order):
 
-- [ ] 01-scripts — three Swift scripts (`list_windows`, `raise_window`, `close_window`) with JSON output, `CGWindowID` identity, `_AXUIElementGetWindow` bridge, defined exit codes
-- [ ] 02-atty — atty rewiring: JSON parsing, script lookup, history ranking, raise/close by id, trust-denied message, `//go:generate swiftc` wiring, osascript removal
+- [x] 01-scripts — three Swift scripts (`list_windows`, `raise_window`, `close_window`) with JSON output, `CGWindowID` identity, `_AXUIElementGetWindow` bridge, defined exit codes
+- [x] 02-atty — atty rewiring: JSON parsing, script lookup, history ranking, raise/close by id, trust-denied message, `//go:generate swiftc` wiring, osascript removal
 
 Concurrent-eligible batches: `[01-scripts], [02-atty]`
 
