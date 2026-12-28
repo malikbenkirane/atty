@@ -301,43 +301,93 @@ func (m model) updateFilter(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 }
 func (m model) View() tea.View {
 
-	b := new(strings.Builder)
+	// Render header into a separate buffer so we can measure its line count.
+	var header strings.Builder
+	fmt.Fprintln(&header, banner)
+	fmt.Fprintln(&header) // blank separator, as before
 
-	fmt.Fprintln(b, banner)
-	fmt.Fprintln(b)
+	// Render footer into a separate buffer so we can measure its line count.
+	var footer strings.Builder
+	fmt.Fprintln(&footer) // blank separator, as before
+	m.renderFooter(&footer)
+
+	headerLines := countLines(header.String())
+	footerLines := countLines(footer.String())
 
 	v := m.visibleRows()
-	for _, i := range v {
 
+	budget := m.height - headerLines - footerLines
+
+	if m.height == 0 {
+		// No size message yet (first frame fallback): render everything.
+		budget = len(v)
+	}
+
+	b := new(strings.Builder)
+
+	if budget < 1 {
+		fmt.Fprint(b, header.String())
+		fmt.Fprintln(b, "window not tall enough")
+		fmt.Fprint(b, footer.String())
+		return tea.NewView(b.String())
+	}
+
+	fmt.Fprint(b, header.String())
+
+	// Reserve lines for truncation indicators (up to 2: above + below).
+	listHeight := budget
+	if len(v) > budget {
+		listHeight = budget - 2
+	}
+
+	if listHeight < 1 {
+		fmt.Fprintln(b, "window not tall enough")
+		fmt.Fprint(b, footer.String())
+		return tea.NewView(b.String())
+	}
+
+	start, end := visibleWindow(v, m.cursor, listHeight)
+
+	if start > 0 {
+		fmt.Fprintf(b, "… %d above\n", start)
+	}
+
+	for _, i := range v[start:end] {
 		if m.cursor == i {
 			fmt.Fprint(b, "> ")
 		} else {
 			fmt.Fprint(b, "  ")
 		}
-
 		fmt.Fprintln(b, collapseHome(m.windows[i].title))
 
 	}
+
+	if end < len(v) {
+		fmt.Fprintf(b, "… %d below\n", len(v)-end)
+	}
+
 	if len(v) == 0 {
 		fmt.Fprintln(b, "No matching result")
 	}
 
-	fmt.Fprintln(b)
-
-	if !m.filtering {
-		fmt.Fprintln(b, "/ filter  q quit")
-	} else {
-		fmt.Fprintf(b, "filter: ")
-		fields := strings.Split(m.filterText, "/")
-		for i, f := range fields {
-			fields[i] = fmt.Sprintf("%q", f)
-		}
-		fmt.Fprint(b, strings.Join(fields, " and "))
-		fmt.Fprintln(b, "\nenter select  esc or ctrl+c cancel  / or space combine filters")
-	}
+	fmt.Fprint(b, footer.String())
 
 	return tea.NewView(b.String())
 
+}
+
+func (m model) renderFooter(b *strings.Builder) {
+	if !m.filtering {
+		fmt.Fprintln(b, "/ filter  q quit")
+		return
+	}
+	fmt.Fprintf(b, "filter: ")
+	fields := strings.Split(m.filterText, "/")
+	for i, f := range fields {
+		fields[i] = fmt.Sprintf("%q", f)
+	}
+	fmt.Fprint(b, strings.Join(fields, " and "))
+	fmt.Fprintln(b, "\nenter select  esc or ctrl+c cancel  / or space combine filters")
 }
 
 func randomHex() (string, error) {
