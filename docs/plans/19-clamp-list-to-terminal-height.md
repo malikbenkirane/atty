@@ -53,14 +53,27 @@ func TestCountLines(t *testing.T) {
 }
 
 func TestVisibleWindowCursorMiddle(t *testing.T) {
-	// 10 rows, height for 3, cursor at index 5 → window centered on cursor.
+	// 50 rows, viewport of 10, cursor at index 25 → window centered on cursor.
+	v := make([]int, 50)
+	for i := range v {
+		v[i] = i
+	}
+	start, end := visibleWindow(v, 25, 10)
+	if start != 20 || end != 30 {
+		t.Fatalf("visibleWindow(cursor=25,height=10) = (%d,%d), want (20,30)", start, end)
+	}
+}
+
+func TestVisibleWindowUnknownCursorMapsToTop(t *testing.T) {
+	// If the cursor value is not found in v (defensive), the window starts
+	// at the top rather than panicking.
 	v := make([]int, 10)
 	for i := range v {
 		v[i] = i
 	}
-	start, end := visibleWindow(v, 5, 3)
-	if start != 4 || end != 7 {
-		t.Fatalf("visibleWindow(cursor=5,height=3) = (%d,%d), want (4,7)", start, end)
+	start, end := visibleWindow(v, 999, 3)
+	if start != 0 || end != 3 {
+		t.Fatalf("visibleWindow(unknown cursor) = (%d,%d), want (0,3)", start, end)
 	}
 }
 
@@ -221,7 +234,9 @@ func visibleWindow(v []int, cursor, height int) (start, end int) {
 	}
 
 	// Find the cursor's position within v (it stores original indices, not
-	// positions, so we locate it by value).
+	// positions, so we locate it by value). Not finding it (which should not
+	// happen with clampCursor in place) falls back to position 0, the top of
+	// the list, rather than panicking.
 	pos := 0
 	for i, idx := range v {
 		if idx == cursor {
@@ -285,17 +300,47 @@ func TestViewTruncatesLongList(t *testing.T) {
 	for i := range windows {
 		windows[i] = "win-" + string(rune('a'+i%26)) + string(rune('a'+i/26))
 	}
-	m := model{windows: windows, cursor: 25, height: 10}
+	// Banner is 5 lines + 1 blank; footer is 1 blank + 1 menu line.
+	// Budget at height 20 = 20 − 8 = 12 rows; 2 reserved for indicators
+	// → list height 10, cursor 25 visible in the middle.
+	m := model{windows: windows, cursor: 25, height: 20}
 	out := m.View().Content
 
-	// Header + footer are present.
+	// Header and footer are present.
 	if !strings.Contains(out, "/ filter  q quit") {
 		t.Fatalf("footer missing:\n%s", out)
 	}
-	// Not all 50 titles are rendered.
+	// List is truncated on both sides.
+	if !strings.Contains(out, "… 20 above") || !strings.Contains(out, "… 20 below") {
+		t.Fatalf("expected truncation indicators, got:\n%s", out)
+	}
+	// Rows outside the viewport are not rendered.
+	if strings.Contains(out, windows[0]) || strings.Contains(out, windows[49]) {
+		t.Fatalf("rows outside viewport rendered:\n%s", out)
+	}
+	// Every rendered row appears exactly once.
 	for _, w := range windows {
 		if strings.Count(out, w) > 1 {
-			t.Fatalf("title %q appears more than once — full list rendered:\n%s", w, out)
+			t.Fatalf("title %q appears more than once:\n%s", w, out)
+		}
+	}
+}
+
+func TestViewKeepsCursorVisible(t *testing.T) {
+	windows := make([]string, 50)
+	for i := range windows {
+		windows[i] = "win-" + string(rune('a'+i%26)) + string(rune('a'+i/26))
+	}
+	for _, cursor := range []int{0, 25, 49} {
+		m := model{windows: windows, cursor: cursor, height: 20}
+		out := m.View().Content
+		if out == "" {
+			t.Fatal("empty view")
+		}
+		// The cursor row must be rendered with the cursor marker.
+		rowStart := strings.Index(out, "> "+collapseHome(windows[cursor]))
+		if rowStart == -1 {
+			t.Fatalf("cursor row %d not visible:\n%s", cursor, out)
 		}
 	}
 }
@@ -336,13 +381,11 @@ func (m model) View() tea.View {
 	// Render header into a separate buffer so we can measure its line count.
 	var header strings.Builder
 	fmt.Fprintln(&header, banner)
-	fmt.Fprintln(&header) // blank separator
-	fmt.Fprintln(&header) // extra blank for clarity
+	fmt.Fprintln(&header) // blank separator (existing padding, main.go:342)
 
 	// Render footer into a separate buffer so we can measure its line count.
 	var footer strings.Builder
-	fmt.Fprintln(&footer) // blank separator
-	fmt.Fprintln(&footer) // extra blank for clarity
+	fmt.Fprintln(&footer) // blank separator (existing padding, main.go:360)
 	m.renderFooter(&footer)
 
 	headerLines := countLines(header.String())
@@ -423,7 +466,7 @@ func (m model) renderFooter(b *strings.Builder) {
 }
 ```
 
-The header and footer are rendered into their own builders, measured with `countLines`, and the budget is computed as `height − headerLines − footerLines`. This means the banner can be any height and the footer can have any number of help lines — the budget adapts automatically. The extra blank lines for clarity (one after the header separator, one before the footer) are baked into the header/footer builders, so they are measured as part of those sections.
+The header and footer are rendered into their own builders, measured with `countLines`, and the budget is computed as `height − headerLines − footerLines`. This means the banner can be any height and the footer can have any number of help lines — the budget adapts automatically. Padding matches the existing rendering exactly: one blank line after the banner (main.go:341-342 today, moved into the header buffer) and one before the footer (main.go:360, moved into the footer buffer). With the 5-line banner this gives a nav-menu budget of `height − 8` in the common case; the filtering footer is one line taller and shrink the budget automatically. Nothing hidden is added or removed from the current layout.
 
 - [ ] **Step 4: Run tests to verify they pass**
 
@@ -499,5 +542,6 @@ jj describe --stdin < "$TMPFILE" && rm "$TMPFILE" && jj new
 - **Spec coverage:** height tracked via `tea.WindowSizeMsg` (Task 1), budget computed dynamically via `countLines` on rendered header/footer buffers (Task 2 — handles variable banner/footer sizes), sliding window around cursor (Task 1 `visibleWindow` + Task 2 render), `window not tall enough` when `budget < 1` (Task 2), truncation indicators `… N above/below` (Task 2), resize updates on next render via stored `height` (Task 1), filtering/`-title` unaffected (no logic change, only `View`).
 - **Type consistency:** `countLines(s string) int` and `visibleWindow(v []int, cursor, height int) (start, end int)` defined in Task 1 `view.go`, used identically in Task 2; `model.height int` added in Task 1, read in Task 2; `renderFooter(b *strings.Builder)` extracted in Task 2.
 - **No placeholders:** all code shown in full; exact line references given for edits.
-- **Edge cases covered by tests:** `countLines` on empty/trailing-newline/no-trailing-newline/blank-lines, cursor at top/middle/bottom, budget of 1, list shorter than budget, empty list, zero-height first frame, too-short terminal, long list truncation, short list not truncated.
+- **Edge cases covered by tests:** `countLines` on empty/trailing-newline/no-trailing-newline/blank-lines, cursor at top/middle/bottom, unknown cursor mapping to top, budget of 1, list shorter than budget, empty list, zero-height first frame, too-short terminal, long list truncation with `… N above/below` indicators at height 20 (budget = height − 8 with the 5-line banner and 1-line menu), cursor-row visibility across scroll positions, short list not truncated.
+- **No layout drift:** the new `View` prints exactly the same blank-line padding as the current one — one line after the banner and one before the footer — so only truncation behavior changes.
 - **Dynamic sizing:** header and footer are measured at render time via `countLines`, so changing the banner size or footer help format requires no constant updates.
