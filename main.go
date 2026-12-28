@@ -152,6 +152,7 @@ type model struct {
 	done       *bool
 	history    repo
 	err        error
+	height     int
 }
 
 func (m model) Init() tea.Cmd {
@@ -159,6 +160,9 @@ func (m model) Init() tea.Cmd {
 }
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
+	case tea.WindowSizeMsg:
+		m.height = msg.Height
+		return m, nil
 	case tea.KeyPressMsg:
 		if m.filtering {
 			return m.updateFilter(msg)
