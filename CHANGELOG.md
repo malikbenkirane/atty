@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Window titles in the picker now display a leading home directory as `~`;
   `-title` matching, filtering, and history still use the original title
   ([`docs/issues/17.md`]).
+- The picker now clamps the window-title list to the terminal height so the
+  header and footer stay visible; when the terminal is too short it prints
+  `window not tall enough` instead of the list
+  ([`docs/issues/19.md`]).
 
 ## [v0.1.1]
 
@@ -53,3 +57,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [`docs/issues/9.md`]: docs/issues/9.md
 [`docs/issues/12.md`]: docs/issues/12.md
 [`docs/issues/17.md`]: docs/issues/17.md
+[`docs/issues/19.md`]: docs/issues/19.md
