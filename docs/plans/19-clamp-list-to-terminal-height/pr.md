@@ -39,8 +39,8 @@ row is always on screen.
 ## Criteria
 
 Closes issue 19 (`docs/issues/19.md`): all six acceptance criteria are
-covered by tests. The only untested area is manual confirmation of the
-ANSI banner sizing in a live terminal.
+covered by tests and the ANSI banner sizing was confirmed manually in a
+live terminal.
 
 ## Commits
 
