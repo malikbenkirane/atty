@@ -77,3 +77,24 @@ func newTabs(windows []window, apps []string) []tab {
 	}
 	return tabs
 }
+
+type tabBar struct {
+	tabs   []tab
+	pos    int
+	cursor map[int]int
+}
+
+func newTabBar(tabs []tab) *tabBar {
+	return &tabBar{tabs: tabs, cursor: make(map[int]int)}
+}
+
+func (b *tabBar) active() tab {
+	return b.tabs[b.pos]
+}
+
+// advance wraps around the tab list. It stores the cursor of the tab
+// being left and reports nothing for the tab being entered.
+func (b *tabBar) advance(cursor int) {
+	b.cursor[b.pos] = cursor
+	b.pos = (b.pos + 1) % len(b.tabs)
+}
