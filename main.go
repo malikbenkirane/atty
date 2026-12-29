@@ -420,8 +420,21 @@ func (m model) View() tea.View {
 }
 
 func (m model) renderFooter(b *strings.Builder) {
+	if m.bar != nil && len(m.bar.tabs) > 1 {
+		fmt.Fprint(b, " ")
+		for i, t := range m.bar.tabs {
+			if i > 0 {
+				fmt.Fprint(b, " | ")
+			}
+			if i == m.bar.pos {
+				fmt.Fprint(b, "⌷ ")
+			}
+			fmt.Fprint(b, t.label())
+		}
+		fmt.Fprintln(b)
+	}
 	if !m.filtering {
-		fmt.Fprintln(b, "/ filter  q quit")
+		fmt.Fprintln(b, "/ filter  tab view  q quit")
 		return
 	}
 	fmt.Fprintf(b, "filter: ")

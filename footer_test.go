@@ -1,0 +1,36 @@
+package main
+
+import (
+	"strings"
+	"testing"
+)
+
+func TestRenderFooterTabs(t *testing.T) {
+	dir := t.TempDir()
+	ws := []window{
+		{id: 1, title: "vim a"},
+		{id: 2, title: dir},
+	}
+	b := newTabBar(newTabs(ws, []string{"vim"}))
+	m := model{windows: ws, bar: b}
+
+	var sb strings.Builder
+	m.renderFooter(&sb)
+	got := sb.String()
+	if !strings.Contains(got, "⌷ ALL | vim | PATH") {
+		t.Fatalf("footer missing tab line:\n%s", got)
+	}
+	if !strings.Contains(got, "tab view") {
+		t.Fatalf("footer missing tab hint:\n%s", got)
+	}
+}
+
+func TestRenderFooterSingleTab(t *testing.T) {
+	m := model{bar: newTabBar(newTabs([]window{{id: 1, title: "zsh"}}, nil))}
+
+	var sb strings.Builder
+	m.renderFooter(&sb)
+	if strings.Contains(sb.String(), "⌷") {
+		t.Fatalf("single tab must not add a tab line:\n%s", sb.String())
+	}
+}
