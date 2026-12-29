@@ -87,3 +87,42 @@ func labelOf(tabs []tab) []string {
 	}
 	return labels
 }
+
+func TestTabBarAdvance(t *testing.T) {
+	b := newTabBar(newTabs([]window{{id: 1, title: "a"}}, nil))
+	if len(b.tabs) != 1 {
+		t.Fatalf("want ALL only: %v", b.tabs)
+	}
+	b.advance(7)
+	if b.pos != 0 {
+		t.Fatalf("single tab must not move: pos = %d", b.pos)
+	}
+	if b.cursor[0] != 7 {
+		t.Fatalf("cursor[0] = %d, want 7", b.cursor[0])
+	}
+
+	ws := []window{
+		{id: 1, title: "vim a"},
+		{id: 2, title: "bun b"},
+	}
+	b = newTabBar(newTabs(ws, []string{"vim", "bun"}))
+	b.cursor[0] = 5
+	b.advance(5)
+	if b.pos != 1 {
+		t.Fatalf("pos = %d, want 1", b.pos)
+	}
+	if _, ok := b.cursor[1]; ok {
+		t.Fatal("unvisited tab must have no remembered cursor")
+	}
+	b.advance(9)
+	if b.cursor[1] != 9 {
+		t.Fatalf("cursor[1] = %d, want 9", b.cursor[1])
+	}
+	b.advance(1)
+	if b.pos != 0 {
+		t.Fatalf("pos = %d, want 0 (wraps to ALL)", b.pos)
+	}
+	if b.cursor[0] != 5 {
+		t.Fatalf("cursor[0] = %d, want 5", b.cursor[0])
+	}
+}
