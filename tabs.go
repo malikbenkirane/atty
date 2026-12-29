@@ -6,13 +6,28 @@ import (
 )
 
 func isPathTitle(title string) bool {
+	home, _ := os.UserHomeDir()
+	return isPathTitleWith(title, home)
+}
+
+func isPathTitleWith(title, home string) bool {
 	if title == "" {
 		return false
 	}
 	if strings.ContainsAny(title, " \t") {
 		return false
 	}
-	_, err := os.Stat(title)
+	if statPath(title) {
+		return true
+	}
+	if !strings.HasPrefix(title, "~/") {
+		return false
+	}
+	return statPath(home+title[1:])
+}
+
+func statPath(p string) bool {
+	_, err := os.Stat(p)
 	return err == nil
 }
 
