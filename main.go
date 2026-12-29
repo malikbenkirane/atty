@@ -247,6 +247,37 @@ func (m model) updateCursorUp() (tea.Model, tea.Cmd) {
 	m.clampCursor()
 	return m, nil
 }
+func (m *model) switchTab() {
+	if len(m.bar.tabs) < 2 {
+		return
+	}
+	m.bar.advance(m.cursor)
+	m.restoreCursor()
+}
+
+func (m *model) restoreCursor() {
+	if c, ok := m.bar.cursor[m.bar.pos]; ok && m.row(c) >= 0 {
+		m.cursor = c
+		return
+	}
+	var first int
+	for _, i := range m.visibleRows() {
+		first = i
+		break
+	}
+	m.cursor = first
+	m.clampCursor()
+}
+
+func (m model) row(cursor int) int {
+	for _, i := range m.visibleRows() {
+		if i == cursor {
+			return i
+		}
+	}
+	return -1
+}
+
 func (m model) updateCursor(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	switch k.String() {
 	case "q", "ctrl+c", "esc":
