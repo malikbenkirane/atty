@@ -60,4 +60,4 @@ views are hidden, and the cycle wraps.
   deviations, if any, live next to that plan.
 - Manual acceptance sweep (footer anchoring at several terminal sizes,
   `tab`/`shift+tab` cycling with the prompt open, per-view cursor
-  memory in a live Alacritty) still needs a real terminal session.
+  memory in a live Alacritty) succeeded in a real terminal session.
