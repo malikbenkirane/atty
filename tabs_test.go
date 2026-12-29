@@ -312,3 +312,63 @@ func TestFilterMatchesDisplayText(t *testing.T) {
 		t.Fatalf("filter vim = %v, want [1]", got)
 	}
 }
+
+func TestTabBarRetreat(t *testing.T) {
+	ws := []window{
+		{id: 1, title: "vim a"},
+		{id: 2, title: "bun b"},
+	}
+	b := newTabBar(newTabs(ws, []string{"vim", "bun"}))
+
+	b.retreat(3)
+	if b.pos != 2 {
+		t.Fatalf("pos = %d, want 2 (wrap back from ALL)", b.pos)
+	}
+
+	b.retreat(5)
+	if b.pos != 1 {
+		t.Fatalf("pos = %d, want 1", b.pos)
+	}
+	if b.cursor[2] != 5 {
+		t.Fatalf("cursor[2] = %d, want 5", b.cursor[2])
+	}
+
+	b.retreat(9)
+	if b.pos != 0 {
+		t.Fatalf("pos = %d, want 0 (full wrap)", b.pos)
+	}
+
+	single := newTabBar(newTabs([]window{{id: 1, title: "a"}}, nil))
+	single.retreat(1)
+	if single.pos != 0 {
+		t.Fatalf("single tab pos = %d, want 0", single.pos)
+	}
+}
+
+func TestSwitchTabBack(t *testing.T) {
+	ws := []window{
+		{id: 1, title: "vim a"},
+		{id: 2, title: "bun b"},
+	}
+
+	m := model{windows: ws, bar: newTabBar(newTabs(ws, []string{"vim"}))}
+	m.cursor = 0
+	m.switchTabBack()
+	if m.bar.pos != 1 {
+		t.Fatalf("pos = %d, want 1 (last tab)", m.bar.pos)
+	}
+	if m.cursor != 0 {
+		t.Fatalf("cursor = %d, want 0 (first visible of vim)", m.cursor)
+	}
+
+	m2 := model{windows: ws, bar: newTabBar(newTabs(ws, []string{"vim"}))}
+	m2.cursor = 1
+	m2.switchTabBack()
+	m2.switchTabBack()
+	if m2.bar.pos != 0 {
+		t.Fatalf("pos = %d, want 0 (wrapped to ALL)", m2.bar.pos)
+	}
+	if m2.bar.cursor[1] != 0 {
+		t.Fatalf("vim cursor left = %d, want 0 (first visible of vim)", m2.bar.cursor[1])
+	}
+}

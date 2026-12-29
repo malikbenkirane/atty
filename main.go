@@ -266,6 +266,14 @@ func (m *model) switchTab() {
 	m.restoreCursor()
 }
 
+func (m *model) switchTabBack() {
+	if len(m.bar.tabs) < 2 {
+		return
+	}
+	m.bar.retreat(m.cursor)
+	m.restoreCursor()
+}
+
 func (m *model) restoreCursor() {
 	if c, ok := m.bar.cursor[m.bar.pos]; ok && m.row(c) >= 0 {
 		m.cursor = c

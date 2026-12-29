@@ -113,3 +113,10 @@ func (b *tabBar) advance(cursor int) {
 	b.cursor[b.pos] = cursor
 	b.pos = (b.pos + 1) % len(b.tabs)
 }
+
+// retreat wraps backwards through the tab list. It stores the cursor of
+// the tab being left, like advance.
+func (b *tabBar) retreat(cursor int) {
+	b.cursor[b.pos] = cursor
+	b.pos = (b.pos - 1 + len(b.tabs)) % len(b.tabs)
+}
