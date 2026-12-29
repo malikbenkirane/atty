@@ -129,6 +129,7 @@ func run(ctx context.Context) (err error) {
 	m.done = &done
 
 	m.tty = tty
+	m.home, _ = os.UserHomeDir()
 
 	p := tea.NewProgram(m)
 
@@ -161,6 +162,7 @@ type model struct {
 	history    repo
 	err        error
 	height     int
+	home       string
 }
 
 func (m model) Init() tea.Cmd {
@@ -205,9 +207,13 @@ func (m model) visibleRows() []int {
 			visible = append(visible, i)
 			continue
 		}
+		title := m.windows[i].title
+		if m.home != "" {
+			title = collapseHomeWith(title, m.home)
+		}
 		ok := true
 		for s := range strings.SplitSeq(m.filterText, "/") {
-			ok = ok && strings.Contains(m.windows[i].title, s)
+			ok = ok && strings.Contains(title, s)
 		}
 		if ok {
 			visible = append(visible, i)
