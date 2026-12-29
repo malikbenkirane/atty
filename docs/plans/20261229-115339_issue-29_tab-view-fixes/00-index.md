@@ -2,8 +2,8 @@
 
 Sub-plans (execution order):
 
-- [ ] 01-path-tab — repair PATH tab membership, `~`-expanded stat retry, filter against displayed titles
-- [ ] 02-footer-and-cycling — bottom-anchored footer, `shift+tab` reverse cycling, hint wording, PR-doc integration
+- [x] 01-path-tab — repair PATH tab membership, `~`-expanded stat retry, filter against displayed titles
+- [x] 02-footer-and-cycling — bottom-anchored footer, `shift+tab` reverse cycling, hint wording, PR-doc integration
 
 Concurrent-eligible batches: none; both sub-plans touch `main.go`, run them sequentially.
 

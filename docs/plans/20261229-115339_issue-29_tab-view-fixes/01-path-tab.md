@@ -20,7 +20,7 @@ The current `matchesTab` (main.go:182-191) has a boolean bug: for `tabPath`, the
 - Modify: `main.go:182-191`
 - Test: `tabs_test.go`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Append to `tabs_test.go`:
 
@@ -57,13 +57,13 @@ func TestMatchesTabKinds(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `go test ./...`
 
 Expected: FAIL — `PATH rows = [0 1], want [1]` (the bug shows all windows under PATH).
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 Replace `matchesTab` in `main.go` with:
 
@@ -85,13 +85,13 @@ func (m model) matchesTab(i int) bool {
 }
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `go test ./...`
 
 Expected: PASS, full suite green (existing `TestVisibleRowsPerTab`, `footer_test.go`, `tabs_test.go` unaffected).
 
-- [ ] **Step 5: Commit with caveman-commit**
+- [x] **Step 5: Commit with caveman-commit**
 
 Use `caveman-commit` for the message content, then the commit sequence from `core-commands`:
 
@@ -112,7 +112,7 @@ Current `isPathTitle` (tabs.go:8-17) stats the raw title only. A program that pa
 - Modify: `tabs.go:8-17`
 - Test: `tabs_test.go`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Append to `tabs_test.go`:
 
@@ -154,13 +154,13 @@ func TestIsPathTitleWith(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `go test ./...`
 
 Expected: FAIL — `isPathTitleWith undefined` (compile error).
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 Replace `isPathTitle` in `tabs.go` with:
 
@@ -192,13 +192,13 @@ func statPath(p string) bool {
 }
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `go test ./...`
 
 Expected: PASS — including the pre-existing `TestIsPathTitle` which now exercises the raw fast path unchanged, and `TestNewTabs` which still builds ALL/PATH correctly.
 
-- [ ] **Step 5: Commit with caveman-commit**
+- [x] **Step 5: Commit with caveman-commit**
 
 Same temp-file sequence as Task 1. Message guidance: `fix: resolve ~/ titles for PATH tab stat` (body: raw stat stays the fast path; `~`-prefix retry only on failure).
 
@@ -212,7 +212,7 @@ Filtering (main.go:193-212 `visibleRows`) tests the raw title, but the list rend
 - Modify: `main.go` (`model` struct ~line 153, `run` ~line 40, `visibleRows` ~line 193)
 - Test: `tabs_test.go`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Append to `tabs_test.go`:
 
@@ -241,13 +241,13 @@ func TestFilterMatchesDisplayText(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `go test ./...`
 
 Expected: FAIL — `unknown field 'home' in struct literal` (compile error).
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 In `main.go`, add `home string` to the `model` struct (after the `height` field):
 
@@ -304,12 +304,12 @@ func (m model) visibleRows() []int {
 
 Note: `collapseHomeWith(title, m.home)` matches exactly what the list renders, because `collapseHome` (title.go:14) is `collapseHomeWith(title, os.UserHomeDir())`.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `go test ./...`
 
 Expected: PASS — full suite green. `TestVisibleRowsPerTab` and `TestSwitchTabRemembersCursor` construct models without `home`, so they filter raw titles as before.
 
-- [ ] **Step 5: Commit with caveman-commit**
+- [x] **Step 5: Commit with caveman-commit**
 
 Same temp-file sequence. Message guidance: `fix: / filter matches displayed titles` (body: typing `~` must match the home-collapsed text the user sees).
