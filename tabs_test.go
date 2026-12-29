@@ -149,3 +149,51 @@ func TestVisibleRowsPerTab(t *testing.T) {
 		t.Fatalf("vim filtered = %v", got)
 	}
 }
+
+func TestSwitchTabRemembersCursor(t *testing.T) {
+	ws := []window{
+		{id: 1, title: "vim a"},
+		{id: 2, title: "bun b"},
+		{id: 3, title: "vim c"},
+		{id: 4, title: "bun d"},
+	}
+	m := model{windows: ws, bar: newTabBar(newTabs(ws, []string{"vim"}))}
+	m.cursor = 2
+
+	m.switchTab()
+	if m.cursor != 0 {
+		t.Fatalf("cursor = %d, want 0 (first entry of vim)", m.cursor)
+	}
+	m.cursor = 4
+
+	m.switchTab()
+	if m.bar.cursor[1] != 4 {
+		t.Fatalf("vim cursor left = %d, want 4", m.bar.cursor[1])
+	}
+	if m.cursor != 2 {
+		t.Fatalf("cursor = %d, want remembered 2 for ALL", m.cursor)
+	}
+}
+
+func TestSwitchTabEdges(t *testing.T) {
+	ws := []window{
+		{id: 1, title: "vim a"},
+		{id: 2, title: "bun b"},
+	}
+	m := model{windows: ws, bar: newTabBar(newTabs(ws, []string{"blink", "bun"}))}
+	m.cursor = 1
+
+	m.switchTab()
+	if pos := m.bar.pos; pos != 1 {
+		t.Fatalf("pos = %d, want 1 (skips absent blink)", pos)
+	}
+	if m.cursor != 1 {
+		t.Fatalf("cursor = %d, want 1 (first visible row of bun)", m.cursor)
+	}
+
+	m.filterText = "b"
+	m.switchTab()
+	if m.cursor != 1 {
+		t.Fatalf("cursor over one row = %d, want 1", m.cursor)
+	}
+}
