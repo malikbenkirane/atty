@@ -437,6 +437,21 @@ func (m model) View() tea.View {
 		fmt.Fprintln(b, "No matching result")
 	}
 
+	used := 0
+	if start > 0 {
+		used++
+	}
+	used += end - start
+	if end < len(v) {
+		used++
+	}
+	if len(v) == 0 {
+		used++
+	}
+	for i := 0; i < listHeight-used; i++ {
+		fmt.Fprintln(b)
+	}
+
 	fmt.Fprint(b, footer.String())
 
 	return tea.NewView(b.String())

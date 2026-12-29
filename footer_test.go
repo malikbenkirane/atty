@@ -39,6 +39,23 @@ func TestRenderFooterFilterHints(t *testing.T) {
 	}
 }
 
+func TestViewFooterAnchored(t *testing.T) {
+	ws := []window{
+		{id: 1, title: "zsh"},
+		{id: 2, title: "vim a"},
+	}
+	m := model{windows: ws, bar: newTabBar(newTabs(ws, []string{"zsh"})), height: 12}
+
+	text := m.View().Content
+	if n := countLines(text); n != 12 {
+		t.Fatalf("render lines = %d, want 12 (padded to bottom)", n)
+	}
+	last := strings.LastIndex(text, "\n")
+	if last < 0 || !strings.Contains(text[:last], "q quit") {
+		t.Fatalf("footer hints not on the final line:\n%q", text)
+	}
+}
+
 func TestRenderFooterSingleTab(t *testing.T) {
 	m := model{bar: newTabBar(newTabs([]window{{id: 1, title: "zsh"}}, nil))}
 
