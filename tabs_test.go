@@ -289,3 +289,26 @@ func TestIsPathTitleWith(t *testing.T) {
 		t.Error("empty home must not expand, want false")
 	}
 }
+
+func TestFilterMatchesDisplayText(t *testing.T) {
+	home := t.TempDir()
+	ws := []window{
+		{id: 1, title: filepath.Join(home, "user")},
+		{id: 2, title: "vim user"},
+	}
+	bar := newTabBar(newTabs(ws, nil))
+	m := model{windows: ws, bar: bar, home: home, filterText: "~"}
+	if got := m.visibleRows(); !reflect.DeepEqual(got, []int{0}) {
+		t.Fatalf("filter ~ after display = %v, want [0]", got)
+	}
+
+	m.filterText = "user/user"
+	if got := m.visibleRows(); !reflect.DeepEqual(got, []int{0, 1}) {
+		t.Fatalf("display substrings = %v, want [0 1]", got)
+	}
+
+	m.filterText = "vim"
+	if got := m.visibleRows(); !reflect.DeepEqual(got, []int{1}) {
+		t.Fatalf("filter vim = %v, want [1]", got)
+	}
+}
