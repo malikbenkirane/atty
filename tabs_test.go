@@ -222,3 +222,34 @@ func TestFilterTabKeepsPrompt(t *testing.T) {
 		t.Fatal("prompt must stay open")
 	}
 }
+
+func TestMatchesTabKinds(t *testing.T) {
+	dir := t.TempDir()
+	f := filepath.Join(dir, "f")
+	if err := os.WriteFile(f, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	ws := []window{
+		{id: 1, title: "vim a"},
+		{id: 2, title: f},
+	}
+
+	bar := newTabBar(newTabs(ws, []string{"vim"}))
+	if len(bar.tabs) != 3 {
+		t.Fatalf("tabs = %v, want ALL, vim, PATH", labelOf(bar.tabs))
+	}
+	bar.advance(0)
+	bar.advance(0)
+	if bar.pos != 2 {
+		t.Fatalf("pos = %d, want 2 (PATH)", bar.pos)
+	}
+	m := model{windows: ws, bar: bar}
+	if got := m.visibleRows(); !reflect.DeepEqual(got, []int{1}) {
+		t.Fatalf("PATH rows = %v, want [1]", got)
+	}
+
+	m2 := model{windows: ws, bar: newTabBar(newTabs(ws, []string{"vim"}))}
+	if got := m2.visibleRows(); !reflect.DeepEqual(got, []int{0, 1}) {
+		t.Fatalf("ALL rows = %v, want [0 1]", got)
+	}
+}
