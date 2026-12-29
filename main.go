@@ -458,7 +458,7 @@ func (m model) renderFooter(b *strings.Builder) {
 		fmt.Fprintln(b)
 	}
 	if !m.filtering {
-		fmt.Fprintln(b, "/ filter  tab view  q quit")
+		fmt.Fprintln(b, "/ filter  tab/shift+tab view  q quit")
 		return
 	}
 	fmt.Fprintf(b, "filter: ")
@@ -467,7 +467,7 @@ func (m model) renderFooter(b *strings.Builder) {
 		fields[i] = fmt.Sprintf("%q", f)
 	}
 	fmt.Fprint(b, strings.Join(fields, " and "))
-	fmt.Fprintln(b, "\nenter select  esc or ctrl+c cancel  / or space combine filters")
+	fmt.Fprintln(b, "\nenter select  esc or ctrl+c cancel  / or space combine filters  tab/shift+tab view")
 }
 
 func randomHex() (string, error) {
