@@ -311,6 +311,9 @@ func (m model) updateCursor(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	case "tab":
 		m.switchTab()
 		return m, nil
+	case "shift+tab":
+		m.switchTabBack()
+		return m, nil
 	case "enter":
 		return m.raiseAndExit()
 	}
@@ -350,6 +353,8 @@ func (m model) updateFilter(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.clampCursor()
 	case "tab":
 		m.switchTab()
+	case "shift+tab":
+		m.switchTabBack()
 	case "space":
 		m.filterText += "/"
 	default:

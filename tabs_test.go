@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
+	uv "github.com/charmbracelet/ultraviolet"
 )
 
 func TestIsPathTitle(t *testing.T) {
@@ -370,5 +371,31 @@ func TestSwitchTabBack(t *testing.T) {
 	}
 	if m2.bar.cursor[1] != 0 {
 		t.Fatalf("vim cursor left = %d, want 0 (first visible of vim)", m2.bar.cursor[1])
+	}
+}
+
+func TestFilterShiftTabKeepsPrompt(t *testing.T) {
+	ws := []window{
+		{id: 1, title: "vim a"},
+		{id: 2, title: "bun b"},
+	}
+	tabs := newTabs(ws, []string{"vim"})
+	bar := newTabBar(tabs)
+	bar.advance(0) // ALL -> vim
+	m := model{windows: ws, bar: bar, filtering: true}
+	m.filterText = "/use"
+	m.cursor = 0
+
+	next, _ := m.updateFilter(tea.KeyPressMsg{Code: tea.KeyTab, Mod: uv.ModShift})
+
+	got := next.(model)
+	if got.bar.pos != 0 {
+		t.Fatalf("pos = %d, want 0 (back from vim)", got.bar.pos)
+	}
+	if got.filterText != "/use" {
+		t.Fatalf("filterText = %q, want %q", got.filterText, "/use")
+	}
+	if !got.filtering {
+		t.Fatal("prompt must stay open")
 	}
 }
