@@ -253,3 +253,39 @@ func TestMatchesTabKinds(t *testing.T) {
 		t.Fatalf("ALL rows = %v, want [0 1]", got)
 	}
 }
+
+func TestIsPathTitleWith(t *testing.T) {
+	home := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(home, "sub"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(home, "sub", "f"), nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	existing := filepath.Join(t.TempDir(), "proj")
+	if err := os.WriteFile(existing, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	tests := []struct {
+		title string
+		want  bool
+	}{
+		{existing, true},
+		{"~/sub/f", true},
+		{"~/absent", false},
+		{"~", false},
+		{"~x/sub/f", false},
+		{"vim main.go", false},
+		{"", false},
+	}
+	for _, tt := range tests {
+		if got := isPathTitleWith(tt.title, home); got != tt.want {
+			t.Errorf("isPathTitleWith(%q) = %v, want %v", tt.title, got, tt.want)
+		}
+	}
+
+	if got := isPathTitleWith("~/sub/f", ""); got {
+		t.Error("empty home must not expand, want false")
+	}
+}
