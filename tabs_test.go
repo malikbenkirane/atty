@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"reflect"
 	"testing"
+
+	tea "charm.land/bubbletea/v2"
 )
 
 func TestIsPathTitle(t *testing.T) {
@@ -195,5 +197,28 @@ func TestSwitchTabEdges(t *testing.T) {
 	m.switchTab()
 	if m.cursor != 1 {
 		t.Fatalf("cursor over one row = %d, want 1", m.cursor)
+	}
+}
+
+func TestFilterTabKeepsPrompt(t *testing.T) {
+	ws := []window{
+		{id: 1, title: "vim a"},
+		{id: 2, title: "bun b"},
+	}
+	m := model{windows: ws, bar: newTabBar(newTabs(ws, []string{"vim"})), filtering: true}
+	m.filterText = "/use"
+	m.cursor = 0
+
+	next, _ := m.updateFilter(tea.KeyPressMsg{Code: '\t'})
+
+	got := next.(model)
+	if got.bar.pos != 1 {
+		t.Fatalf("pos = %d, want 1", got.bar.pos)
+	}
+	if got.filterText != "/use" {
+		t.Fatalf("filterText = %q, want %q", got.filterText, "/use")
+	}
+	if !got.filtering {
+		t.Fatal("prompt must stay open")
 	}
 }
