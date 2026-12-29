@@ -20,7 +20,7 @@
 - Modify: `tabs.go` (after `advance`, ~line 100), `main.go` (after `switchTab`, ~line 256)
 - Test: `tabs_test.go`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Append to `tabs_test.go`:
 
@@ -86,13 +86,13 @@ func TestSwitchTabBack(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `go test ./...`
 
 Expected: FAIL — `b.retreat undefined` (compile error).
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 In `tabs.go`, after `advance`:
 
@@ -117,13 +117,13 @@ func (m *model) switchTabBack() {
 }
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `go test ./...`
 
 Expected: PASS, full suite green.
 
-- [ ] **Step 5: Commit with caveman-commit**
+- [x] **Step 5: Commit with caveman-commit**
 
 Temp-file sequence from `core-commands`. Message guidance: `feat: shift+tab cycles tabs backwards` — but note the wiring lands in Task 2; this commit is the tabBar/model plumbing only (`feat` is still right: new capability exists for later tasks).
 
@@ -137,7 +137,7 @@ Temp-file sequence from `core-commands`. Message guidance: `feat: shift+tab cycl
 - Modify: `main.go:281-294` (`updateCursor`), `main.go:332-334` (`updateFilter`)
 - Test: `tabs_test.go`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Append to `tabs_test.go`:
 
@@ -171,13 +171,13 @@ func TestFilterShiftTabKeepsPrompt(t *testing.T) {
 
 Note: `tea.KeyShiftTab` is the bubbletea v2 constant whose `String()` is `"shift+tab"`. Verify with `go doc charm.land/bubbletea/v2 KeyShiftTab` before using; if the constant is named differently, use whatever `go doc Key` lists for shift-tab.
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `go test ./...`
 
 Expected: FAIL — `pos = 0` already fails (no binding yet, key falls through to printable-rune handling), or `KeyShiftTab undefined` (compile error).
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 In `updateCursor`, next to the `case "tab":` line (main.go:292):
 
@@ -196,13 +196,13 @@ In `updateFilter`, next to the `case "tab":` line (main.go:332):
 
 (The filter handler falls through to its `return m, nil` at line 344, mirroring the existing `case "tab":` binding; keep that style.)
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `go test ./...`
 
 Expected: PASS, full suite green.
 
-- [ ] **Step 5: Commit with caveman-commit**
+- [x] **Step 5: Commit with caveman-commit**
 
 Temp-file sequence. Message guidance: `feat: bind shift+tab in both input modes` (body: reverse view cycling reachable while the `/` prompt is open).
 
@@ -216,7 +216,7 @@ Set (from the grill session): the hint reads `tab/shift+tab view` in both modes.
 - Modify: `main.go:437`, `main.go:446`
 - Test: `footer_test.go`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 In `footer_test.go`, change the assertion in `TestRenderFooterTabs`:
 
@@ -244,13 +244,13 @@ func TestRenderFooterFilterHints(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `go test ./...`
 
 Expected: FAIL — footers still print `tab view`.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 In `renderFooter` (main.go:436-446), replace the two hint lines:
 
@@ -268,13 +268,13 @@ In `renderFooter` (main.go:436-446), replace the two hint lines:
 	fmt.Fprintln(b, "\nenter select  esc or ctrl+c cancel  / or space combine filters  tab/shift+tab view")
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `go test ./...`
 
 Expected: PASS (the footer line-count constant grows only in the filter hint's text, not its line count).
 
-- [ ] **Step 5: Commit with caveman-commit**
+- [x] **Step 5: Commit with caveman-commit**
 
 Temp-file sequence. Message guidance: `ui: show shift+tab hint in footer`.
 
@@ -288,7 +288,7 @@ Temp-file sequence. Message guidance: `ui: show shift+tab hint in footer`.
 - Modify: `main.go:380-416`
 - Test: `footer_test.go`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Append to `footer_test.go`:
 
@@ -313,13 +313,13 @@ func TestViewFooterAnchored(t *testing.T) {
 
 Note: `countLines` lives in `view.go`; `m.View()` returns a `tea.View` in bubbletea v2 (main.go:418 builds one from the builder).
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `go test ./...`
 
 Expected: FAIL — `render lines = 6, want 12` (no padding today).
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 In `View()`, insert between the rows loop / truncation block (main.go:394-414) and the footer print (main.go:416):
 
@@ -340,13 +340,13 @@ In `View()`, insert between the rows loop / truncation block (main.go:394-414) a
 	}
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `go test ./...`
 
 Expected: PASS — when the list overflows, `used == listHeight` plus the two indicator lines already equal `budget`, so padding is 0 and existing scroll tests hold; when it underflows, padding fills to the bottom.
 
-- [ ] **Step 5: Commit with caveman-commit**
+- [x] **Step 5: Commit with caveman-commit**
 
 Temp-file sequence. Message guidance: `ui: pin footer to terminal bottom row` (body: alt screen leaves unpadded rows floating; pad to `listHeight`).
 
@@ -359,7 +359,7 @@ At the end of plan execution — right after `deviations.md` is recorded for bot
 **Files:**
 - Modify: `docs/plans/20261228-123401_issue-29_tab-views/pr.md` (overwrite with the content below)
 
-- [ ] **Step 1: Write the updated PR doc**
+- [x] **Step 1: Write the updated PR doc**
 
 Overwrite `docs/plans/20261228-123401_issue-29_tab-views/pr.md` with:
 
@@ -429,10 +429,10 @@ views are hidden, and the cycle wraps.
   memory in a live Alacritty) still needs a real terminal session.
 ```
 
-- [ ] **Step 2: Verify**
+- [x] **Step 2: Verify**
 
 Read the file back; confirm the plan path `20261229-115339_issue-29_tab-view-fixes` matches the folder this execution is tracking, and adjust the Notes line if the executing folder name differs.
 
-- [ ] **Step 3: Commit with caveman-commit**
+- [x] **Step 3: Commit with caveman-commit**
 
 Temp-file sequence. Message guidance: `docs(plans): fold fixes into tab-views pr.md` (body: PR doc updated after the follow-up plan's execution and deviations).
