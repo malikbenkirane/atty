@@ -23,7 +23,7 @@ func isPathTitleWith(title, home string) bool {
 	if !strings.HasPrefix(title, "~/") {
 		return false
 	}
-	return statPath(home+title[1:])
+	return statPath(home + title[1:])
 }
 
 func statPath(p string) bool {
