@@ -288,6 +288,10 @@ func (m model) updateCursor(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m.updateCursorUp()
 	case "/":
 		m.filtering = true
+		return m, nil
+	case "tab":
+		m.switchTab()
+		return m, nil
 	case "enter":
 		return m.raiseAndExit()
 	}
@@ -325,6 +329,8 @@ func (m model) updateFilter(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			m.filterText = m.filterText[:len(m.filterText)-1]
 		}
 		m.clampCursor()
+	case "tab":
+		m.switchTab()
 	case "space":
 		m.filterText += "/"
 	default:
