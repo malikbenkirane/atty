@@ -20,8 +20,22 @@ func TestRenderFooterTabs(t *testing.T) {
 	if !strings.Contains(got, "⌷ ALL | vim | PATH") {
 		t.Fatalf("footer missing tab line:\n%s", got)
 	}
-	if !strings.Contains(got, "tab view") {
-		t.Fatalf("footer missing tab hint:\n%s", got)
+	if !strings.Contains(got, "tab/shift+tab view") {
+		t.Fatalf("footer missing combined tab hint:\n%s", got)
+	}
+}
+
+func TestRenderFooterFilterHints(t *testing.T) {
+	ws := []window{
+		{id: 1, title: "vim a"},
+		{id: 2, title: "bun b"},
+	}
+	m := model{windows: ws, bar: newTabBar(newTabs(ws, []string{"vim"})), filtering: true, filterText: "a"}
+
+	var sb strings.Builder
+	m.renderFooter(&sb)
+	if !strings.Contains(sb.String(), "tab/shift+tab view") {
+		t.Fatalf("filter mode must show tab hint:\n%s", sb.String())
 	}
 }
 
