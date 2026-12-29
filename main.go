@@ -31,6 +31,7 @@ func run(ctx context.Context) (err error) {
 	flagNoClose := flag.Bool("no-close", false, "do not close this window after rising selected window")
 	flagInfo := flag.Bool("info", false, "display info and exit")
 	flagTitle := flag.String("title", "", "raise the window with this title and exit")
+	flagApp := flag.String("app", "", "comma-separated commands for tab views, e.g. vim,bun")
 
 	flag.Parse()
 
@@ -116,6 +117,12 @@ func run(ctx context.Context) (err error) {
 		m.windows[0], m.windows[1] = m.windows[1], m.windows[0]
 	}
 
+	var apps []string
+	if *flagApp != "" {
+		apps = strings.Split(*flagApp, ",")
+	}
+	m.bar = newTabBar(newTabs(m.windows, apps))
+
 	m.filtering = true
 
 	var done bool
@@ -146,6 +153,7 @@ func run(ctx context.Context) (err error) {
 type model struct {
 	tty        string
 	windows    []window
+	bar        *tabBar
 	cursor     int
 	filtering  bool
 	filterText string
@@ -171,38 +179,36 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	}
 	return m, nil
 }
+func (m model) matchesTab(i int) bool {
+	if m.bar == nil {
+		return true
+	}
+	t := m.bar.active()
+	if t.kind == tabCommand {
+		return !isPathTitle(m.windows[i].title) && firstToken(m.windows[i].title) == t.command
+	}
+	return !isPathTitle(m.windows[i].title) || t.kind == tabPath
+}
+
 func (m model) visibleRows() []int {
-
-	isVisible := make(map[int]bool)
-
-	for i := range len(m.windows) {
-		isVisible[i] = true
-	}
-
-	if m.filterText == "" {
-		visible := make([]int, len(m.windows))
-		for i := range len(m.windows) {
-			visible[i] = i
-		}
-		return visible
-	}
-
-	for s := range strings.SplitSeq(m.filterText, "/") {
-		for i := range m.windows {
-			isVisible[i] = isVisible[i] && strings.Contains(m.windows[i].title, s)
-		}
-	}
-
 	var visible []int
-
-	for i := range len(isVisible) {
-		if isVisible[i] {
+	for i := range len(m.windows) {
+		if !m.matchesTab(i) {
+			continue
+		}
+		if m.filterText == "" {
+			visible = append(visible, i)
+			continue
+		}
+		ok := true
+		for s := range strings.SplitSeq(m.filterText, "/") {
+			ok = ok && strings.Contains(m.windows[i].title, s)
+		}
+		if ok {
 			visible = append(visible, i)
 		}
 	}
-
 	return visible
-
 }
 func (m *model) clampCursor() {
 

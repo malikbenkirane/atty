@@ -126,3 +126,26 @@ func TestTabBarAdvance(t *testing.T) {
 		t.Fatalf("cursor[0] = %d, want 5", b.cursor[0])
 	}
 }
+
+func TestVisibleRowsPerTab(t *testing.T) {
+	ws := []window{
+		{id: 1, title: "vim a"},
+		{id: 2, title: "bun b"},
+		{id: 3, title: "vim c"},
+	}
+	m := model{windows: ws, bar: newTabBar(newTabs(ws, []string{"vim"}))}
+
+	if got := m.visibleRows(); !reflect.DeepEqual(got, []int{0, 1, 2}) {
+		t.Fatalf("ALL = %v", got)
+	}
+
+	m.bar.advance(0)
+	if got := m.visibleRows(); !reflect.DeepEqual(got, []int{0, 2}) {
+		t.Fatalf("vim = %v", got)
+	}
+
+	m.filterText = "c"
+	if got := m.visibleRows(); !reflect.DeepEqual(got, []int{2}) {
+		t.Fatalf("vim filtered = %v", got)
+	}
+}
