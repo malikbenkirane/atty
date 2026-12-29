@@ -184,10 +184,15 @@ func (m model) matchesTab(i int) bool {
 		return true
 	}
 	t := m.bar.active()
-	if t.kind == tabCommand {
-		return !isPathTitle(m.windows[i].title) && firstToken(m.windows[i].title) == t.command
+	title := m.windows[i].title
+	switch t.kind {
+	case tabCommand:
+		return !isPathTitle(title) && firstToken(title) == t.command
+	case tabPath:
+		return isPathTitle(title)
+	default:
+		return true
 	}
-	return !isPathTitle(m.windows[i].title) || t.kind == tabPath
 }
 
 func (m model) visibleRows() []int {
