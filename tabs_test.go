@@ -29,3 +29,20 @@ func TestIsPathTitle(t *testing.T) {
 		}
 	}
 }
+
+func TestFirstToken(t *testing.T) {
+	tests := []struct {
+		title string
+		want  string
+	}{
+		{"vim main.go", "vim"},
+		{"zsh", "zsh"},
+		{"  hx  /tmp", "hx"},
+		{"", ""},
+	}
+	for _, tt := range tests {
+		if got := firstToken(tt.title); got != tt.want {
+			t.Errorf("firstToken(%q) = %q, want %q", tt.title, got, tt.want)
+		}
+	}
+}

@@ -15,3 +15,11 @@ func isPathTitle(title string) bool {
 	_, err := os.Stat(title)
 	return err == nil
 }
+
+func firstToken(title string) string {
+	f := strings.Fields(title)
+	if len(f) == 0 {
+		return ""
+	}
+	return f[0]
+}
