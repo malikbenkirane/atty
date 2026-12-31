@@ -10,7 +10,7 @@ Sub-plans (execution order):
       title, logged like any raise
 - [x] 03-recency-hint — cursor + duplicate rows show dimmed `last accessed`
       hint, ladder format `now/Xm/Xh/Xd` → short date past 7d
-- [ ] 04-docs-sweep — README, AGENTS.md, CHANGELOG updates, full test run
+- [x] 04-docs-sweep — README, AGENTS.md, CHANGELOG updates, full test run
 
 Concurrent-eligible batches: none (02 and 03 both edit `main.go` model
 logic; strict sequential execution `01 → 02 → 03 → 04`).
