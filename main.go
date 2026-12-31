@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"time"
 	"unicode"
 
 	tea "charm.land/bubbletea/v2"
@@ -111,6 +112,13 @@ func run(ctx context.Context) (err error) {
 			rank[ta.title] = r
 		}
 	}
+	m.accessed = make(map[string]time.Time, len(recents))
+	for _, ta := range recents {
+		if _, ok := m.accessed[ta.title]; !ok {
+			m.accessed[ta.title] = ta.accessedAt
+		}
+	}
+	m.now = time.Now()
 	m.windows = sortWindows(m.windows, rank, len(recents))
 
 	m.altIndex = -1
@@ -152,11 +160,14 @@ func run(ctx context.Context) (err error) {
 	return nil
 }
 
-	type model struct {	tty        string
+type model struct {
+	tty        string
 	windows    []window
 	bar        *tabBar
 	cursor     int
 	altIndex   int
+	accessed   map[string]time.Time
+	now        time.Time
 	filtering  bool
 	filterText string
 	done       *bool
