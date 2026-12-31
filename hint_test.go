@@ -28,6 +28,36 @@ func TestLastAccessedHint(t *testing.T) {
 	}
 }
 
+func TestRowHint(t *testing.T) {
+	now := time.Date(2026, 12, 31, 12, 0, 0, 0, time.UTC)
+	m := model{
+		windows: []window{
+			{id: 1, title: "hx"},
+			{id: 2, title: "hx"}, // duplicate title
+			{id: 3, title: "vu"}, // unranked
+			{id: 4, title: "no"}, // ranked, not under cursor
+		},
+		cursor: 0,
+		accessed: map[string]time.Time{
+			"hx": now.Add(-24 * time.Minute),
+			"no": now.Add(-3 * time.Hour),
+		},
+		now: now,
+	}
+	if got := m.rowHint(0); got != "last accessed 24m ago" {
+		t.Fatalf("cursor row: got %q", got)
+	}
+	if got := m.rowHint(1); got != "last accessed 24m ago" {
+		t.Fatalf("duplicate of cursor title: got %q", got)
+	}
+	if got := m.rowHint(2); got != "" {
+		t.Fatalf("unranked row must have no hint, got %q", got)
+	}
+	if got := m.rowHint(3); got != "" {
+		t.Fatalf("non-cursor title must have no hint, got %q", got)
+	}
+}
+
 func TestLastAccessedHintNoNegative(t *testing.T) {
 	got := lastAccessedHint(time.Now(), time.Now().Add(time.Hour))
 	if strings.HasPrefix(got, "last accessed -") {
