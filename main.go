@@ -113,10 +113,6 @@ func run(ctx context.Context) (err error) {
 	}
 	m.windows = sortWindows(m.windows, rank, len(recents))
 
-	if len(m.windows) >= 2 {
-		m.windows[0], m.windows[1] = m.windows[1], m.windows[0]
-	}
-
 	var apps []string
 	if *flagApp != "" {
 		apps = strings.Split(*flagApp, ",")
