@@ -139,7 +139,7 @@ func TestViewTruncatesLongList(t *testing.T) {
 	out := m.View().Content
 
 	// Header and footer are present.
-	if !strings.Contains(out, "/ filter  tab/shift+tab view  q quit") {
+	if !strings.Contains(out, "/ filter  tab/shift+tab view  enter select  shift+enter penultimate  q quit") {
 		t.Fatalf("footer missing:\n%s", out)
 	}
 	// List is truncated on both sides.
