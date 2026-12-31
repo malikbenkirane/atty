@@ -6,7 +6,7 @@ Sub-plans (execution order):
 
 - [x] 01-ordering-core — rowid tie-break in `MostRecent`, sort without
       alphabetical fallback, swap removed
-- [ ] 02-shift-enter — Shift+Enter raises the second-most-recent distinct
+- [x] 02-shift-enter — Shift+Enter raises the second-most-recent distinct
       title, logged like any raise
 - [ ] 03-recency-hint — cursor + duplicate rows show dimmed `last accessed`
       hint, ladder format `now/Xm/Xh/Xd` → short date past 7d
