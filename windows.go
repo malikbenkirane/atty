@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -47,7 +48,7 @@ func filterSelf(windows []window, self string) []window {
 
 func sortWindows(windows []window, rank map[string]int, unranked int) []window {
 	out := slices.Clone(windows)
-	slices.SortFunc(out, func(a, b window) int {
+	slices.SortStableFunc(out, func(a, b window) int {
 		ra, okA := rank[a.title]
 		if !okA {
 			ra = unranked
@@ -56,10 +57,7 @@ func sortWindows(windows []window, rank map[string]int, unranked int) []window {
 		if !okB {
 			rb = unranked
 		}
-		if ra != rb {
-			return ra - rb
-		}
-		return strings.Compare(a.title, b.title)
+		return cmp.Compare(ra, rb)
 	})
 	return out
 }
