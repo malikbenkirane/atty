@@ -113,6 +113,11 @@ func run(ctx context.Context) (err error) {
 	}
 	m.windows = sortWindows(m.windows, rank, len(recents))
 
+	m.altIndex = -1
+	if len(m.windows) > 0 {
+		m.altIndex = secondDistinctIndex(m.windows, m.windows[0].title)
+	}
+
 	var apps []string
 	if *flagApp != "" {
 		apps = strings.Split(*flagApp, ",")
@@ -147,11 +152,11 @@ func run(ctx context.Context) (err error) {
 	return nil
 }
 
-type model struct {
-	tty        string
+	type model struct {	tty        string
 	windows    []window
 	bar        *tabBar
 	cursor     int
+	altIndex   int
 	filtering  bool
 	filterText string
 	done       *bool
@@ -312,11 +317,16 @@ func (m model) updateCursor(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	case "enter":
 		return m.raiseAndExit()
+	case "shift+enter":
+		if m.altIndex >= 0 {
+			return m.raiseAndExitAt(m.altIndex)
+		}
+		return m, nil
 	}
 	return m, nil
 }
-func (m model) raiseAndExit() (tea.Model, tea.Cmd) {
-	w := m.windows[m.cursor]
+func (m model) raiseAndExitAt(index int) (tea.Model, tea.Cmd) {
+	w := m.windows[index]
 	if err := m.history.Log(w.title); err != nil {
 		m.err = fmt.Errorf("history: log: %w", err)
 		return m, nil
@@ -328,6 +338,10 @@ func (m model) raiseAndExit() (tea.Model, tea.Cmd) {
 	*m.done = true
 	return m, tea.Quit
 }
+
+func (m model) raiseAndExit() (tea.Model, tea.Cmd) {
+	return m.raiseAndExitAt(m.cursor)
+}
 func (m model) updateFilter(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	switch s := k.String(); s {
 	case "esc":
@@ -338,6 +352,11 @@ func (m model) updateFilter(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.filtering = false
 	case "enter":
 		return m.raiseAndExit()
+	case "shift+enter":
+		if m.altIndex >= 0 {
+			return m.raiseAndExitAt(m.altIndex)
+		}
+		return m, nil
 	case "down", "ctrl+n":
 		return m.updateCursorDown()
 	case "up", "ctrl+p":
@@ -469,7 +488,7 @@ func (m model) renderFooter(b *strings.Builder) {
 		fmt.Fprintln(b)
 	}
 	if !m.filtering {
-		fmt.Fprintln(b, "/ filter  tab/shift+tab view  q quit")
+		fmt.Fprintln(b, "/ filter  tab/shift+tab view  enter select  shift+enter penultimate  q quit")
 		return
 	}
 	fmt.Fprintf(b, "filter: ")
@@ -478,7 +497,7 @@ func (m model) renderFooter(b *strings.Builder) {
 		fields[i] = fmt.Sprintf("%q", f)
 	}
 	fmt.Fprint(b, strings.Join(fields, " and "))
-	fmt.Fprintln(b, "\nenter select  esc or ctrl+c cancel  / or space combine filters  tab/shift+tab view")
+	fmt.Fprintln(b, "\nenter select  shift+enter penultimate  esc or ctrl+c cancel  / or space combine filters  tab/shift+tab view")
 }
 
 func randomHex() (string, error) {
