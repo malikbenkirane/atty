@@ -31,3 +31,17 @@ func lastAccessedHint(now, accessed time.Time) string {
 		return "last accessed " + accessed.Format("Jan 2")
 	}
 }
+
+// rowHint returns the dimmed hint text for list row i, shown when row i's
+// title is the cursor row's title (the cursor row itself and every visible
+// same-title duplicate), or "".
+func (m model) rowHint(i int) string {
+	if i < 0 || i >= len(m.windows) {
+		return ""
+	}
+	title := m.windows[i].title
+	if title != m.windows[m.cursor].title {
+		return ""
+	}
+	return lastAccessedHint(m.now, m.accessed[title])
+}
