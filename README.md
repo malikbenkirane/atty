@@ -9,8 +9,8 @@ TUI window switcher for Alacritty on macOS. List, search, and raise Alacritty wi
 - **List Alacritty windows**: View all open terminal tabs/named panes
 - **Keyboard navigation**: Use `j`/`k` or `↑`/`↓` to navigate
 - **Filter windows**: Type patterns separated by `/` for combined results
-- **Raise & switch**: Press `enter` to raise the selected window; the window `atty` was launched from is closed automatically (disable with `-no-close`)
-- **Recency ordering**: Window selection history is stored in a local SQLite cache, and windows you used recently are listed first
+- **Raise & switch**: Press `enter` to raise the selected window, or `shift+enter` to raise the window raised just before the last one (second-most-recent distinct title); the window `atty` was launched from is closed automatically (disable with `-no-close`)
+- **Recency ordering**: Window selection history is stored in a local SQLite cache, and windows are listed strictly most-recent-first — ties between equally recent accesses resolve by access sequence, never alphabetically; windows without history trail in scan order. While the cursor is on a row, a dimmed `last accessed …` hint shows on that row and on any duplicate of its title
 - **Clean interface**: Minimal TUI built with bubbletea
 
 ## Installation
@@ -46,6 +46,7 @@ go install
 | `/` | Resume filter mode (after cancelling) |
 | `space` | Combine filter terms (same as `/`) |
 | `enter` | Raise selected Alacritty window |
+| `shift+enter` | Raise the second-most-recent distinct title |
 | `esc` | Quit; exit filter mode / cancel filter when filtering |
 | `backspace` | Delete character in filter |
 | `q` `ctrl+c` | Quit (in filter mode, cancel filter) |
