@@ -56,7 +56,7 @@ convenience features on top of it:
   contract, `TestSortUnrankedScanOrder` proves unranked windows keep
   scan order, plus `secondDistinctIndex` cases including empty and
   single-row lists.
-- `hint_test.go`: full ladder table (under a minute through past-horizon
+- `hint_test.go`: full ladder table (seconds through past-horizon
   dates), clock-skew guard, and duplicate/unranked/non-cursor `rowHint`
   rows.
 - `view_test.go` footer assertion updated for the new hint strings.
@@ -71,6 +71,12 @@ convenience features on top of it:
 - Deviations from the plan (snippet fixes for `repo.Log`'s actual
   return, rounding the day ladder, `rowHint` bounds guards) are
   recorded in `deviations.md` next to this file.
-- The manual in-Alacritty verification steps from sub-plans 02 and 03
-  require the interactive TUI with Accessibility permissions and remain
-  for the maintainer.
+- Deviations from the plan (snippet fixes for `repo.Log`'s actual
+  return, rounding the day ladder, `rowHint` bounds guards, and the
+  maintainer-requested seconds ladder instead of a bare `now`) are
+  recorded in `deviations.md` next to this file.
+- All acceptance criteria in `docs/issues/34.md` are ticked, including
+  the manual in-Alacritty checklist
+  (`docs/plans/20261231-123615_issue-34_strict-mru-ordering/manual-testing.md`).
+  Closing the issue (moving it to `docs/issues/closed/`) is left as a
+  separate maintainer change.
