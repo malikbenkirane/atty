@@ -36,11 +36,14 @@ func initCache(ctx context.Context) (repo, error) {
 	if err != nil {
 		return nil, fmt.Errorf("os: user cache dir: %w", err)
 	}
-	cacheDir = filepath.Join(cacheDir, "atty")
-	if err := os.MkdirAll(cacheDir, 0700); err != nil {
-		return nil, fmt.Errorf("os: mkdir all: %q: %w", cacheDir, err)
+	return initCacheWith(ctx, filepath.Join(cacheDir, "atty"))
+}
+
+func initCacheWith(ctx context.Context, baseDir string) (repo, error) {
+	if err := os.MkdirAll(baseDir, 0700); err != nil {
+		return nil, fmt.Errorf("os: mkdir all: %q: %w", baseDir, err)
 	}
-	cacheFile := filepath.Join(cacheDir, "cache.db")
+	cacheFile := filepath.Join(baseDir, "cache.db")
 	conn, err := sql.Open("sqlite", cacheFile+"?_pragma=journal_mode(WAL)")
 	if err != nil {
 		return nil, fmt.Errorf("sql: open: %w", err)
@@ -53,7 +56,9 @@ func initCache(ctx context.Context) (repo, error) {
 	if err != nil {
 		return nil, fmt.Errorf("goose: new provider: %w", err)
 	}
-	_, err = provider.Up(ctx)
+	if _, err := provider.Up(ctx); err != nil {
+		return nil, fmt.Errorf("goose: up: %w", err)
+	}
 	return &db{
 		DB:   conn,
 		path: cacheFile,
