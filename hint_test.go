@@ -13,7 +13,7 @@ func TestLastAccessedHint(t *testing.T) {
 		want     string
 	}{
 		{time.Time{}, ""},
-		{now.Add(-5 * time.Second), "last accessed now"},
+		{now.Add(-5 * time.Second), "last accessed 5s ago"},
 		{now.Add(-24 * time.Minute), "last accessed 24m ago"},
 		{now.Add(-3 * time.Hour), "last accessed 3h ago"},
 		{now.Add(-2 * 24 * time.Hour), "last accessed 2d ago"},

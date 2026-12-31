@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   second-most-recent distinct title), logged like any raise
   ([`docs/issues/34.md`]).
 - A dimmed `last accessed …` recency hint renders on the cursor row and on
-  duplicates of its title; format is `now`/`Xm`/`Xh`/`Xd`, capped at 7
+  duplicates of its title; format is `Xs`/`Xm`/`Xh`/`Xd`, capped at 7
   days and then a short date ([`docs/issues/34.md`]).
 
 ### Changed
