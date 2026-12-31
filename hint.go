@@ -15,12 +15,12 @@ func lastAccessedHint(now, accessed time.Time) string {
 		return ""
 	}
 	d := now.Sub(accessed)
-	if d < 0 {
-		return "last accessed now"
+	if d <= 0 {
+		return "last accessed 0s ago"
 	}
 	switch {
 	case d < time.Minute:
-		return "last accessed now"
+		return fmt.Sprintf("last accessed %ds ago", int(d.Seconds()))
 	case d < time.Hour:
 		return fmt.Sprintf("last accessed %dm ago", int(d.Minutes()))
 	case d < 24*time.Hour:

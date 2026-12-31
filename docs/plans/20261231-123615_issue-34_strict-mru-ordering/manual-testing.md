@@ -52,7 +52,7 @@ copy the cache path from `atty -info`, move it aside between sessions.
       scrolling) show the same dimmed suffix
 - [x] An unranked window row shows no suffix
 - [x] A window not under the cursor shows no suffix
-- [x] Ladder sanity: within a minute reads `now`; a few minutes old
+- [x] Ladder sanity: within a minute reads `Xs ago`; a few minutes old
       reads `Xm ago`; hours old reads `Xh ago`; days old reads `Xd ago`
       (requires a seeded cache row older than the wall clock, or coming
       back tomorrow); older than 7 days reads a short date like

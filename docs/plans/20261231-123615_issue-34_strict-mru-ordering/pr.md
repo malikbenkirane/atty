@@ -23,7 +23,7 @@ convenience features on top of it:
   open (alt-tab semantics). Works in both navigation and filter mode.
 - **Recency hint**: while the cursor rests on a ranked title, a dimmed
   `last accessed …` suffix renders on that row and every visible
-  duplicate of its title. The ladder is `now`/`Xm`/`Xh`/`Xd`, capped at
+  duplicate of its title. The ladder is `Xs`/`Xm`/`Xh`/`Xd`, capped at
   7 days and then a short date (`Mar 3`); unranked titles get no hint.
 
 ## Details
