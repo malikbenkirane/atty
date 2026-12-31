@@ -8,7 +8,7 @@ Sub-plans (execution order):
       alphabetical fallback, swap removed
 - [x] 02-shift-enter — Shift+Enter raises the second-most-recent distinct
       title, logged like any raise
-- [ ] 03-recency-hint — cursor + duplicate rows show dimmed `last accessed`
+- [x] 03-recency-hint — cursor + duplicate rows show dimmed `last accessed`
       hint, ladder format `now/Xm/Xh/Xd` → short date past 7d
 - [ ] 04-docs-sweep — README, AGENTS.md, CHANGELOG updates, full test run
 
