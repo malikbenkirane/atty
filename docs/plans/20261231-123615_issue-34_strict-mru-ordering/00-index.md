@@ -4,7 +4,7 @@
 
 Sub-plans (execution order):
 
-- [ ] 01-ordering-core — rowid tie-break in `MostRecent`, sort without
+- [x] 01-ordering-core — rowid tie-break in `MostRecent`, sort without
       alphabetical fallback, swap removed
 - [ ] 02-shift-enter — Shift+Enter raises the second-most-recent distinct
       title, logged like any raise
