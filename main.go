@@ -451,8 +451,11 @@ func (m model) View() tea.View {
 		} else {
 			fmt.Fprint(b, "  ")
 		}
-		fmt.Fprintln(b, collapseHome(m.windows[i].title))
-
+		line := collapseHome(m.windows[i].title)
+		if hint := m.rowHint(i); hint != "" {
+			line += " \x1b[2m" + hint + "\x1b[0m"
+		}
+		fmt.Fprintln(b, line)
 	}
 
 	if end < len(v) {
