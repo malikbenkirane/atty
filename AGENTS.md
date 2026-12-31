@@ -20,7 +20,7 @@ go install           # install to $GOPATH/bin
 - **Self-identification**: `atty` renames its own window to a random `atty-<hex>` title via `setTitle` (ANSI OSC 0 escape, in `title.go`) in order to hide itself from the list; the window it launched from is then closed on selection (unless `-no-close`).
 - **migrations are embedded**: new migrations go in `migrations/` as goose `AddMigrationContext` funcs; cache is SQLite (glebarez pure-Go driver, WAL mode) at `os.UserCacheDir()/atty/cache.db`.
 - **Window IDs vs window titles**: titles are what's stored/compared everywhere (history, filter, `-title` flag); CGWindowID (`uint32`) is only used to actually raise/close via the Swift scripts. Duplicate titles are possible and known (see docs/issues).
-- **Recency ranking**: order of list is most-recent-first from the cache, and main.go swaps the top two entries — don't fight that swap when changing list presentation.
+- **Recency ranking**: order of the list is strict MRU — `accessed_at DESC, rowid DESC` per title, no alphabetical tie-break anywhere in the ranked block; unranked windows trail in `list_windows` scan order. There is no swap; the issue-5 behavior was removed (docs/issues/34.md). The cursor row and duplicates of its title render a dimmed `last accessed` hint (hint.go), whose ladder is capped at 7 days then falls back to a short date.
 - **Filter syntax**: `/` or space separates AND-composed substring terms; `space` becomes `/` in filter mode.
 
 ## Code layout (each approximate, all in package main unless noted)
