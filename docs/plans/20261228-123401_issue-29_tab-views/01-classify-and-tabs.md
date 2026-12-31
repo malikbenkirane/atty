@@ -450,6 +450,10 @@ type model struct {
 }
 ```
 
+> NOTE (2026-12-31): the two-row swap referenced below was removed by
+> docs/issues/34.md; treat "after the two-row swap" as "after recency
+> sorting".
+
 After `m.windows = sortWindows(m.windows, rank, len(recents))` and the two-row swap, add:
 
 ```go

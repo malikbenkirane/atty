@@ -5,6 +5,33 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+
+- `shift+enter` raises the window raised just before the last one (the
+  second-most-recent distinct title), logged like any raise
+  ([`docs/issues/34.md`]).
+- A dimmed `last accessed …` recency hint renders on the cursor row and on
+  duplicates of its title; format is `now`/`Xm`/`Xh`/`Xd`, capped at 7
+  days and then a short date ([`docs/issues/34.md`]).
+
+### Changed
+
+- Window ordering is strict MRU: same-second accesses now resolve
+  deterministically by access sequence (rowid) instead of arbitrarily,
+  and no part of the ranked order falls back to alphabetical ordering;
+  windows without history trail in scan order ([`docs/issues/34.md`]).
+- The picker no longer swaps its first two rows: the cursor starts on the
+  true most-recent window, superseding
+  [`docs/issues/5.md`] (press `shift+enter` for the previous behavior's
+  intent) ([`docs/issues/34.md`]).
+
+### Fixed
+
+- `initCache` now surfaces migration-run errors instead of silently
+  dropping them ([`docs/issues/34.md`]).
+
 ## [v0.2.0]
 
 ### Changed
@@ -58,3 +85,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [`docs/issues/12.md`]: docs/issues/12.md
 [`docs/issues/17.md`]: docs/issues/17.md
 [`docs/issues/19.md`]: docs/issues/19.md
+[`docs/issues/34.md`]: docs/issues/34.md
