@@ -48,22 +48,39 @@ func TestFilterSelf(t *testing.T) {
 	}
 }
 
-func TestSortByHistory(t *testing.T) {
+func TestSortByRank(t *testing.T) {
 	ws := []window{
 		{id: 1, title: "c"},
 		{id: 2, title: "b"},
 		{id: 3, title: "a"},
-		{id: 4, title: "d"},
 	}
 	got := sortWindows(ws, map[string]int{"a": 0, "b": 1}, 2)
 	want := []window{
 		{id: 3, title: "a"},
 		{id: 2, title: "b"},
 		{id: 1, title: "c"},
-		{id: 4, title: "d"},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("sortWindows = %+v, want %+v", got, want)
+	}
+}
+
+func TestSortUnrankedScanOrder(t *testing.T) {
+	ws := []window{
+		{id: 1, title: "d"},
+		{id: 2, title: "a"},
+		{id: 3, title: "c"},
+		{id: 4, title: "b"},
+	}
+	got := sortWindows(ws, map[string]int{"a": 0, "b": 1}, 2)
+	want := []window{
+		{id: 2, title: "a"},
+		{id: 4, title: "b"},
+		{id: 1, title: "d"},
+		{id: 3, title: "c"},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("sortWindows = %+v, want %+v (unranked must keep scan order, not alphabetical)", got, want)
 	}
 }
 
