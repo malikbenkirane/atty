@@ -42,3 +42,10 @@ and confined to snippet fixes plus one defensive helper change.
   working-copy changes, so per the plan no commit was made for it.
 - Issue 34 itself was not closed/moved, as the plan instructs: closing
   is the maintainer's call, in its own change.
+
+## Post-plan change (maintainer request)
+
+- `lastAccessedHint` no longer returns `last accessed now` for
+  sub-minute accesses; it shows `Xs ago` instead (0s for future/skew),
+  per maintainer request. Tests, CHANGELOG, pr.md, and
+  manual-testing.md updated to the `Xs`/`Xm`/`Xh`/`Xd` ladder.
