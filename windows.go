@@ -62,6 +62,15 @@ func sortWindows(windows []window, rank map[string]int, unranked int) []window {
 	return out
 }
 
+func secondDistinctIndex(windows []window, first string) int {
+	for i, w := range windows {
+		if w.title != first {
+			return i
+		}
+	}
+	return -1
+}
+
 func lookupDir() (string, error) {
 	exe, err := os.Executable()
 	if err != nil {

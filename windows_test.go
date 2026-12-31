@@ -84,6 +84,27 @@ func TestSortUnrankedScanOrder(t *testing.T) {
 	}
 }
 
+func TestSecondDistinctIndex(t *testing.T) {
+	ws := []window{
+		{id: 1, title: "b"},
+		{id: 2, title: "b"},
+		{id: 3, title: "a"},
+		{id: 4, title: "c"},
+	}
+	if got := secondDistinctIndex(ws, ws[0].title); got != 2 {
+		t.Fatalf("secondDistinctIndex = %d, want 2 (first row with a title != %q)", got, ws[0].title)
+	}
+}
+
+func TestSecondDistinctIndexMissing(t *testing.T) {
+	if got := secondDistinctIndex([]window{{id: 1, title: "a"}}, "a"); got != -1 {
+		t.Fatalf("single-row list: got %d, want -1", got)
+	}
+	if got := secondDistinctIndex(nil, "a"); got != -1 {
+		t.Fatalf("empty list: got %d, want -1", got)
+	}
+}
+
 func TestScriptPathRejected(t *testing.T) {
 	_, err := scriptPath(t.TempDir(), "list_windows")
 	if err == nil {
