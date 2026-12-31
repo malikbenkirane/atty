@@ -84,7 +84,7 @@ type titleAccess struct {
 func (db *db) MostRecent(limit int) ([]titleAccess, error) {
 	rows, err := db.Query(`
 		SELECT title, accessed_at FROM access_history
-		ORDER BY accessed_at DESC  
+		ORDER BY accessed_at DESC, rowid DESC
 		LIMIT ?
 	`, limit)
 	if err != nil {
