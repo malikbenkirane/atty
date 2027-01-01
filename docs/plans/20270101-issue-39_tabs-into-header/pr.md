@@ -22,5 +22,5 @@ Issue 39: the footer had to carry the tab row plus hints plus the filter prompt,
 
 ## Review notes
 
-- Manual TUI smoke against a running Alacritty was not possible in this environment (`app not running: Alacritty`); a quick visual check when running atty is recommended. Height: 11 triggers the tall-enough boundary with tabs.
 - Deviations from the plan (wrong test landmarks, plan code contradicting its own tests, calibrated trigger height) are documented in `deviations.md`.
+- Manual smoke test passed against a running Alacritty: tabs under the banner, hints-only footer, `▸` on the active tab with dimmed inactive tabs, tab/shift+tab cycling follows the indicator, and the too-short frame drops the tab row until the terminal is regrown.
