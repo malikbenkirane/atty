@@ -398,11 +398,20 @@ func (m model) View() tea.View {
 	var header strings.Builder
 	fmt.Fprintln(&header, banner)
 	fmt.Fprintln(&header) // blank separator, as before
+	m.renderTabs(&header)
+	if m.bar != nil && len(m.bar.tabs) > 1 {
+		fmt.Fprintln(&header) // blank separator after the tab row
+	}
 
 	// Render footer into a separate buffer so we can measure its line count.
 	var footer strings.Builder
 	fmt.Fprintln(&footer) // blank separator, as before
 	m.renderFooter(&footer)
+
+	// Compact header without the tab row, for the degenerate too-short frame.
+	var compactHeader strings.Builder
+	fmt.Fprintln(&compactHeader, banner)
+	fmt.Fprintln(&compactHeader)
 
 	headerLines := countLines(header.String())
 	footerLines := countLines(footer.String())
@@ -419,7 +428,7 @@ func (m model) View() tea.View {
 	b := new(strings.Builder)
 
 	if budget < 1 {
-		fmt.Fprint(b, header.String())
+		fmt.Fprint(b, compactHeader.String())
 		fmt.Fprintln(b, "window not tall enough")
 		fmt.Fprint(b, footer.String())
 		return tea.NewView(b.String())
@@ -511,19 +520,6 @@ func (m model) renderTabs(b *strings.Builder) {
 }
 
 func (m model) renderFooter(b *strings.Builder) {
-	if m.bar != nil && len(m.bar.tabs) > 1 {
-		fmt.Fprint(b, " ")
-		for i, t := range m.bar.tabs {
-			if i > 0 {
-				fmt.Fprint(b, " | ")
-			}
-			if i == m.bar.pos {
-				fmt.Fprint(b, "⌷ ")
-			}
-			fmt.Fprint(b, t.label())
-		}
-		fmt.Fprintln(b)
-	}
 	if !m.filtering {
 		fmt.Fprintln(b, "/ filter  tab/shift+tab view  enter select  shift+enter penultimate  q quit")
 		return
