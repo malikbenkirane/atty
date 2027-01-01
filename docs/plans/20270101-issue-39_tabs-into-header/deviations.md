@@ -31,9 +31,9 @@
 
 ## Task 4
 
-- Manual TUI smoke check was not possible in this environment:
-  `list_windows` exits 1 with "app not running: Alacritty". Layout is
-  covered by `TestViewTabsInHeader`, `TestViewTooShortDropsTabRow`, and
-  `TestViewNarrowBudgetKeepsTabRow` instead.
+- Manual TUI smoke check confirmed after execution (initially blocked by
+  Alacritty not running): tabs under the banner, hints-only footer,
+  active tab marked ▸ with dimmed inactive tabs, cycling follows the
+  indicator, and the too-short frame drops the tab row.
 - README check found no prose describing tab row position (only an
   unrelated mention of Alacritty tabs), so no README change.
