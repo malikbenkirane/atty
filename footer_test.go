@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-func TestRenderFooterTabs(t *testing.T) {
+func TestRenderTabsMultiWithCaboose(t *testing.T) {
 	dir := t.TempDir()
 	ws := []window{
 		{id: 1, title: "vim a"},
@@ -15,13 +15,20 @@ func TestRenderFooterTabs(t *testing.T) {
 	m := model{windows: ws, bar: b}
 
 	var sb strings.Builder
-	m.renderFooter(&sb)
+	m.renderTabs(&sb)
 	got := sb.String()
-	if !strings.Contains(got, "⌷ ALL | vim | PATH") {
-		t.Fatalf("footer missing tab line:\n%s", got)
+	if !strings.Contains(got, "▸ ALL | ") {
+		t.Fatalf("tab row missing active ALL tab:\n%s", got)
 	}
-	if !strings.Contains(got, "tab/shift+tab view") {
-		t.Fatalf("footer missing combined tab hint:\n%s", got)
+}
+
+func TestRenderTabsSingleHiddenFooter(t *testing.T) {
+	m := model{bar: newTabBar(newTabs([]window{{id: 1, title: "zsh"}}, nil))}
+
+	var sb strings.Builder
+	m.renderTabs(&sb)
+	if sb.String() != "" {
+		t.Fatalf("single tab must not add a tab row:\n%s", sb.String())
 	}
 }
 
@@ -34,6 +41,9 @@ func TestRenderFooterFilterHints(t *testing.T) {
 
 	var sb strings.Builder
 	m.renderFooter(&sb)
+	if strings.Contains(sb.String(), "\x1b[2m") {
+		t.Fatalf("footer must not contain a tab row:\n%s", sb.String())
+	}
 	if !strings.Contains(sb.String(), "tab/shift+tab view") {
 		t.Fatalf("filter mode must show tab hint:\n%s", sb.String())
 	}
@@ -53,15 +63,5 @@ func TestViewFooterAnchored(t *testing.T) {
 	last := strings.LastIndex(text, "\n")
 	if last < 0 || !strings.Contains(text[:last], "q quit") {
 		t.Fatalf("footer hints not on the final line:\n%q", text)
-	}
-}
-
-func TestRenderFooterSingleTab(t *testing.T) {
-	m := model{bar: newTabBar(newTabs([]window{{id: 1, title: "zsh"}}, nil))}
-
-	var sb strings.Builder
-	m.renderFooter(&sb)
-	if strings.Contains(sb.String(), "⌷") {
-		t.Fatalf("single tab must not add a tab line:\n%s", sb.String())
 	}
 }
