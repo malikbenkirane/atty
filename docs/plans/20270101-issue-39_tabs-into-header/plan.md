@@ -25,7 +25,7 @@
 - Modify: `main_test.go` or create `tabs_render_test.go` (new test file `tabs_render_test.go` at repo root)
 - Test: `go test . -run TestRenderTabs -v`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Create `tabs_render_test.go`:
 
@@ -84,12 +84,12 @@ func TestRenderTabsSingleHidden(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `go test . -run TestRenderTabs -v`
 Expected: FAIL, `undefined: m.renderTabs`
 
-- [ ] **Step 3: Implement renderTabs**
+- [x] **Step 3: Implement renderTabs**
 
 Add to `main.go` above `renderFooter`:
 
@@ -116,17 +116,17 @@ func (m model) renderTabs(b *strings.Builder) {
 }
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `go test . -run TestRenderTabs -v`
 Expected: PASS (3 tests)
 
-- [ ] **Step 5: Run the full suite**
+- [x] **Step 5: Run the full suite**
 
 Run: `go test ./...`
 Expected: PASS (renderTabs is not yet wired, so nothing else changes)
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 Use `caveman-commit` for the message, then the `core-commands` commit sequence: `mktemp`, Read the temp file, Write the message, `jj describe --stdin < "/tmp/tmp.XXXXXX" && rm "/tmp/tmp.XXXXXX" && jj new`.
 
@@ -139,7 +139,7 @@ Use `caveman-commit` for the message, then the `core-commands` commit sequence: 
 - Modify: `tabs_render_test.go` (add the layout test)
 - Test: `go test . -run TestViewTabsInHeader -v`
 
-- [ ] **Step 1: Write the failing layout test**
+- [x] **Step 1: Write the failing layout test**
 
 Append to `tabs_render_test.go`:
 
@@ -188,12 +188,12 @@ func TestViewTooShortDropsTabRow(t *testing.T) {
 
 Also calibrate against reality: the exact banner geometry in `TestViewTabsInHeader` (the banner's last line and the blank separators) is asserted only by ordering indices, not by exact-string equality, so it should not need adjustment for banner art details. If `newTabs` picks up a PATH tab in your sandbox (path detection depends on cwd contents via `os.Stat` on the title string itself, titles "vim a"/"bun b" contain spaces so `isPathTitle` returns false without any stat), the test fails loudly; if so, replace `newTabs(...)` with the hand-built `[]tab` used in `TestRenderTabsFirstActive`.
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `go test . -run 'TestViewTabs' -v`
 Expected: FAIL (tab row still in the footer; ordering assertion fails)
 
-- [ ] **Step 3: Implement the header wiring**
+- [x] **Step 3: Implement the header wiring**
 
 In `View` (main.go:395-408), replace the header render block:
 
@@ -249,21 +249,21 @@ func (m model) renderFooter(b *strings.Builder) {
 	}
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `go test . -run 'TestViewTabs' -v`
 Expected: PASS
 
-- [ ] **Step 5: Run the full suite and vet**
+- [x] **Step 5: Run the full suite and vet**
 
 Run: `go test ./... && go vet ./...`
 Expected: PASS, no diagnostics. Existing tests must pass unchanged (no-bars models produce the old layout exactly).
 
-- [ ] **Step 6: Calibrate truncation-test geometry only if it fails**
+- [x] **Step 6: Calibrate truncation-test geometry only if it fails**
 
 `TestViewTruncatesLongList` (view_test.go:129) has a model with no bar, so its arithmetic is untouched. If it fails anyway, the comment arithmetic in the test (banner line count) drifted from the banner string; fix the comment and expectation only after verifying the real banner length, and record the reason in a deviations note.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 `caveman-commit` message via the `core-commands` temp-file sequence, then `jj describe --stdin < "/tmp/tmp.XXXXXX" && rm "/tmp/tmp.XXXXXX" && jj new`.
 
@@ -275,7 +275,7 @@ Expected: PASS, no diagnostics. Existing tests must pass unchanged (no-bars mode
 - Modify: `tabs_render_test.go` (add one test)
 - Test: `go test . -run TestViewNarrowBudget -v`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```go
 func TestViewNarrowBudgetKeepsTabRow(t *testing.T) {
@@ -298,12 +298,12 @@ func TestViewNarrowBudgetKeepsTabRow(t *testing.T) {
 
 Imperative: this test encodes the decision from the issue — the `listHeight < 1` frame keeps the full header including the tab row. Implementation already satisfies it from Task 2 (that branch prints `header.String()`), so expect this to pass immediately; it is a guard against later regressions. If it fails because the frame never triggers at heights 9-12, run `go test . -run TestViewNarrowBudget -v`, read which heights did not produce the message, and calibrate `heights` to include the real trigger height (the banner is currently 6 content lines plus separators; footer adds 2 with tabs present in the header). Do not widen the loop beyond small heights.
 
-- [ ] **Step 2: Run test**
+- [x] **Step 2: Run test**
 
 Run: `go test . -run TestViewNarrowBudget -v`
 Expected: PASS (guard test; implementation landed in Task 2)
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 `caveman-commit` via `core-commands` temp-file sequence.
 
@@ -315,23 +315,23 @@ Expected: PASS (guard test; implementation landed in Task 2)
 - Read-only checks; possibly `README.md` if wording describes layout
 - No new test file changes
 
-- [ ] **Step 1: Build and run once**
+- [x] **Step 1: Build and run once**
 
 Run: `go build . && ./atty -no-close`
 Verify visually: tabs appear under the banner; footer shows only hints; active tab is bright with `▸` and inactive tabs are dim; tab/shift+tab cycles and the indicator follows.
 
-- [ ] **Step 2: Smoke the degenerate frame**
+- [x] **Step 2: Smoke the degenerate frame**
 
 Shrink the terminal vertically until the "window not tall enough" frame appears (tabs present): the tab row must be absent there. Regrow to see the tab row return.
 
-- [ ] **Step 3: README check**
+- [x] **Step 3: README check**
 
 Grep README.md for layout/footer/tab wording:
 
 Run: `grep -n -i "footer\|tab" README.md`
 If any user-facing sentence describes the tab row position at the bottom of the screen, update it to the header placement (do not touch key tables; keys are unchanged). If no such prose exists, no README change.
 
-- [ ] **Step 4: Commit any README change**
+- [x] **Step 4: Commit any README change**
 
 If README changed, commit with `caveman-commit` via the `core-commands` sequence. Otherwise finish with no commit.
 
