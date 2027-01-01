@@ -487,6 +487,29 @@ func (m model) View() tea.View {
 
 }
 
+func (m model) renderTabs(b *strings.Builder) {
+	if m.bar == nil || len(m.bar.tabs) <= 1 {
+		return
+	}
+	if m.bar.pos != 0 {
+		fmt.Fprint(b, " ")
+	}
+	for i, t := range m.bar.tabs {
+		if i > 0 {
+			fmt.Fprint(b, " | ")
+		}
+		if i == m.bar.pos {
+			fmt.Fprint(b, "▸ ")
+			fmt.Fprint(b, t.label())
+			continue
+		}
+		fmt.Fprint(b, "\x1b[2m")
+		fmt.Fprint(b, t.label())
+		fmt.Fprint(b, "\x1b[0m")
+	}
+	fmt.Fprintln(b)
+}
+
 func (m model) renderFooter(b *strings.Builder) {
 	if m.bar != nil && len(m.bar.tabs) > 1 {
 		fmt.Fprint(b, " ")
