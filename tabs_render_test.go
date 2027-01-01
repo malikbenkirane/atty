@@ -92,3 +92,21 @@ func TestViewTooShortDropsTabRow(t *testing.T) {
 		t.Fatalf("expected too-short message:\n%s", out)
 	}
 }
+
+func TestViewNarrowBudgetKeepsTabRow(t *testing.T) {
+	// Guard for the issue decision: the listHeight < 1 frame keeps the full
+	// header including the tab row. Calibrated empirically: header with tabs
+	// plus footer spans 11 lines, so height 11 is the trigger; heights 4-10
+	// hit the compact budget < 1 frame, heights 12+ render the normal frame.
+	bar := newTabBar(newTabs(testWindows([]string{"vim a", "bun b"}), []string{"bun"}))
+	for _, h := range []int{11} {
+		m := model{windows: testWindows([]string{"vim a", "bun b"}), bar: bar, cursor: 0, height: h}
+		out := m.View().Content
+		if !strings.Contains(out, "window not tall enough") {
+			t.Fatalf("height %d: expected a not-tall-enough frame:\n%s", h, out)
+		}
+		if !strings.Contains(out, " ALL") {
+			t.Fatalf("height %d: tab row missing:\n%s", h, out)
+		}
+	}
+}
