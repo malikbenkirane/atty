@@ -90,6 +90,9 @@ func (db *db) MostRecent(limit int) ([]titleAccess, error) {
 	if err != nil {
 		return nil, fmt.Errorf("sql: query: %w", err)
 	}
+	if limit < 0 {
+		limit = 0
+	}
 	accesses := make([]titleAccess, 0, limit)
 	for rows.Next() {
 		var ta titleAccess
