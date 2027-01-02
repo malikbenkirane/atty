@@ -20,7 +20,7 @@
 - Modify: `cache.go:84-107` (`MostRecent`)
 - Test: `cache_test.go`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Append to `cache_test.go`:
 
@@ -52,12 +52,12 @@ func TestMostRecentAllRows(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `go test ./...`
 Expected: FAIL (panic: `make([]titleAccess, 0, -1)` on the negative cap, or a wrong row count if a pre-existing order bug shows up first — fix nothing yet besides confirming the cause is the negative-limit path).
 
-- [ ] **Step 3: Fix the slice cap for negative limits**
+- [x] **Step 3: Fix the slice cap for negative limits**
 
 In `cache.go` (`MostRecent`), change
 
@@ -76,12 +76,12 @@ to
 
 The `ORDER BY accessed_at DESC, rowid DESC LIMIT ?` query already treats `-1` as "all rows" under SQLite `LIMIT` semantics, so only the negative cap needs fixing; nothing else in the function changes.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `go test ./...`
 Expected: PASS (all tests)
 
-- [ ] **Step 5: Commit with caveman-commit**
+- [x] **Step 5: Commit with caveman-commit**
 
 1. `mktemp`
 2. Read the temp file (required even though empty)
@@ -101,7 +101,7 @@ feat(cache): MostRecent(-1) returns all rows
 - Create: `mru.go`
 - Test: `mru_test.go`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Create `mru_test.go`:
 
@@ -151,12 +151,12 @@ func TestPickMRUEmpty(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `go test ./...`
 Expected: FAIL (compile failure, `undefined: pickMRU`)
 
-- [ ] **Step 3: Implement `pickMRU`**
+- [x] **Step 3: Implement `pickMRU`**
 
 Create `mru.go`:
 
@@ -178,12 +178,12 @@ func pickMRU(windows []window, rec []titleAccess) (window, bool) {
 }
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `go test ./...`
 Expected: PASS (all tests)
 
-- [ ] **Step 5: Commit with caveman-commit**
+- [x] **Step 5: Commit with caveman-commit**
 
 1. `mktemp`
 2. Read the temp file (required even though empty)
@@ -202,7 +202,7 @@ feat(mru): pickMRU resolves newest live title
 **Files:**
 - Modify: `main.go:31-35` (flag declarations), `main.go:81-103` (`-title` block, becomes raise block)
 
-- [ ] **Step 1: Add the flag declaration**
+- [x] **Step 1: Add the flag declaration**
 
 In `main.go`, after the `flagTitle` declaration (line 34) add:
 
@@ -210,7 +210,7 @@ In `main.go`, after the `flagTitle` declaration (line 34) add:
 	flagMRU := flag.Bool("mru", false, "raise the most recently used window and exit")
 ```
 
-- [ ] **Step 2: Rework the raise block**
+- [x] **Step 2: Rework the raise block**
 
 Replace the whole `if *flagTitle != "" { ... }` block (currently lines 81–103) with exactly this:
 
@@ -255,12 +255,12 @@ Replace the whole `if *flagTitle != "" { ... }` block (currently lines 81–103)
 
 Notes: this replaces the dead `found`/`id` bookkeeping in the original `-title` loop with `raise`; the error message keeps the original wording for `-title`. The MRU branch below the block (the `recents, err := m.history.MostRecent(len(m.windows))` ranked block) stays untouched with its own limit — it and the MRU branch may not share a variable, hence the `-1` call here.
 
-- [ ] **Step 3: Run the full test suite**
+- [x] **Step 3: Run the full test suite**
 
 Run: `go test ./... && go vet ./...`
 Expected: PASS
 
-- [ ] **Step 4: Manual smoke test (macOS, needs Accessibility permission for the Swift helpers)**
+- [x] **Step 4: Manual smoke test (macOS, needs Accessibility permission for the Swift helpers)**
 
 Prereq: another Alacritty window exists with any title, and history has an access recorded (e.g. by running plain `atty` once and selecting it).
 
@@ -269,7 +269,7 @@ Expected: the MRU Alacritty window comes to front; `atty` prints nothing and exi
 
 Then: `go run . -mru -title "$(printf 'nonexistent-title-xyz')"` → error mentioning the title, non-zero exit, `-title` still wins over `-mru`.
 
-- [ ] **Step 5: Commit with caveman-commit**
+- [x] **Step 5: Commit with caveman-commit**
 
 1. `mktemp`
 2. Read the temp file (required even though empty)
@@ -289,7 +289,7 @@ feat: add -mru to raise most recent live window
 - Modify: `README.md` (CLI Flags table, raise/switch bullet)
 - Modify: `docs/issues/42.md` (tick acceptance criteria; note the two spec drifts below)
 
-- [ ] **Step 1: README flags table**
+- [x] **Step 1: README flags table**
 
 In the CLI Flags table, insert after the `-no-close` row:
 
@@ -303,7 +303,7 @@ If a `-title` row is missing there too, add it while touching the table:
 | `-title <text>` | Raise the window with this exact title and exit |
 ```
 
-- [ ] **Step 2: README raise & switch bullet**
+- [x] **Step 2: README raise & switch bullet**
 
 Extend the first bullet at README.md:12 with one sentence at its end:
 
@@ -311,19 +311,19 @@ Extend the first bullet at README.md:12 with one sentence at its end:
 `atty -mru` raises the most recently used window straight from the shell; shell hooks that already use `-title $PWD` are unaffected
 ```
 
-- [ ] **Step 3: Run the full test suite one last time**
+- [x] **Step 3: Run the full test suite one last time**
 
 Run: `go test ./... && go vet ./...`
 Expected: PASS
 
-- [ ] **Step 4: Tick issue 42 criteria and record drift**
+- [x] **Step 4: Tick issue 42 criteria and record drift**
 
 Tick `- [x]` for every criterion now met in `docs/issues/42.md`, and replace the two stale criteria with what shipped (edit the criterion text in place, keep the box checked):
 
 - Duplicate handling: the cache stores only titles, so the raised window is resolved by title match on the newest live history entry — no CGWindowID is available from history.
 - `-no-close`: has no effect in `-mru` mode, identical to `-title` mode (the launching window is never closed in either).
 
-- [ ] **Step 5: Write `docs/plans/20270102-issue-42_mru-flag/pr.md`**
+- [x] **Step 5: Write `docs/plans/20270102-issue-42_mru-flag/pr.md`**
 
 Content:
 
@@ -355,7 +355,7 @@ is raised.
   so a genuinely empty cache prints `(history has 0 entries)`.
 ```
 
-- [ ] **Step 6: Commit with caveman-commit**
+- [x] **Step 6: Commit with caveman-commit**
 
 1. `mktemp`
 2. Read the temp file (required even though empty)

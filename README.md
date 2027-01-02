@@ -9,7 +9,7 @@ TUI window switcher for Alacritty on macOS. List, search, and raise Alacritty wi
 - **List Alacritty windows**: View all open terminal tabs/named panes
 - **Keyboard navigation**: Use `j`/`k` or `↑`/`↓` to navigate
 - **Filter windows**: Type patterns separated by `/` for combined results
-- **Raise & switch**: Press `enter` to raise the selected window, or `shift+enter` to raise the window raised just before the last one (second-most-recent distinct title); the window `atty` was launched from is closed automatically (disable with `-no-close`)
+- **Raise & switch**: Press `enter` to raise the selected window, or `shift+enter` to raise the window raised just before the last one (second-most-recent distinct title); the window `atty` was launched from is closed automatically (disable with `-no-close`). `atty -mru` raises the most recently used window straight from the shell; shell hooks that already use `-title $PWD` are unaffected
 - **Recency ordering**: Window selection history is stored in a local SQLite cache, and windows are listed strictly most-recent-first — ties between equally recent accesses resolve by access sequence, never alphabetically; windows without history trail in scan order. While the cursor is on a row, a dimmed `last accessed …` hint shows on that row and on any duplicate of its title
 - **Clean interface**: Minimal TUI built with bubbletea
 
@@ -32,6 +32,8 @@ go install
 
 | Flag | Effect |
 |------|--------|
+| `-title <text>` | Raise the window with this exact title and exit |
+| `-mru` | Raise the most recently used window and exit without the TUI; stale history entries are skipped, `-title` takes precedence when both flags are given |
 | `-no-close` | Keep the window `atty` was launched from open after raising the selected window |
 | `-info` | Print the SQLite cache location and exit without launching the TUI |
 
