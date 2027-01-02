@@ -32,6 +32,7 @@ func run(ctx context.Context) (err error) {
 	flagNoClose := flag.Bool("no-close", false, "do not close this window after rising selected window")
 	flagInfo := flag.Bool("info", false, "display info and exit")
 	flagTitle := flag.String("title", "", "raise the window with this title and exit")
+	flagMRU := flag.Bool("mru", false, "raise the most recently used window and exit")
 	flagApp := flag.String("app", "", "comma-separated commands for tab views, e.g. vim,bun")
 
 	flag.Parse()
@@ -78,23 +79,36 @@ func run(ctx context.Context) (err error) {
 
 	m.windows = windows
 
+	var raise *window
 	if *flagTitle != "" {
 		wanted := *flagTitle
-		var found bool
-		var id uint32
 		for _, w := range m.windows {
-			if found = w.title == wanted; found {
-				id = w.id
+			if w.title == wanted {
+				w := w
+				raise = &w
 				break
 			}
 		}
-		if !found {
+		if raise == nil {
 			return fmt.Errorf("no %s window with title %q", tty, wanted)
 		}
-		if err := runWindowScript("raise_window", tty, id); err != nil {
+	} else if *flagMRU {
+		recents, err := m.history.MostRecent(-1)
+		if err != nil {
+			return fmt.Errorf("history: most recent: %w", err)
+		}
+		w, ok := pickMRU(m.windows, recents)
+		if !ok {
+			return fmt.Errorf("no recent %s window still open (history has %d entries)", tty, len(recents))
+		}
+		raise = &w
+	}
+
+	if raise != nil {
+		if err := runWindowScript("raise_window", tty, raise.id); err != nil {
 			return err
 		}
-		if err := m.history.Log(wanted); err != nil {
+		if err := m.history.Log(raise.title); err != nil {
 			return fmt.Errorf("history: log: %w", err)
 		}
 		dir, _ := os.Getwd()
