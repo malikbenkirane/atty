@@ -49,3 +49,29 @@ func TestMostRecentSameSecond(t *testing.T) {
 		t.Fatalf("got %v, want %v (same-second accesses must order by insert sequence)", titles, want)
 	}
 }
+
+func TestMostRecentAllRows(t *testing.T) {
+	r, err := initCacheWith(context.Background(), t.TempDir())
+	if err != nil {
+		t.Fatalf("initCacheWith: %v", err)
+	}
+	defer r.Close()
+	for _, title := range []string{"a", "b", "c"} {
+		if err := r.Log(title); err != nil {
+			t.Fatalf("Log(%s): %v", title, err)
+		}
+	}
+	got, err := r.MostRecent(-1)
+	if err != nil {
+		t.Fatalf("MostRecent(-1): %v", err)
+	}
+	if len(got) != 3 {
+		t.Fatalf("MostRecent(-1) len = %d, want 3", len(got))
+	}
+	want := []string{"c", "b", "a"}
+	for i, ta := range got {
+		if ta.title != want[i] {
+			t.Fatalf("MostRecent(-1)[%d].title = %q, want %q", i, ta.title, want[i])
+		}
+	}
+}
